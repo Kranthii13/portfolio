@@ -1,4 +1,4 @@
-export function Footer({ navigate, onEnterDomain }) {
+export function Footer({ navigate, onEnterDomain, onOpenPortal }) {
   return (
     <footer className="rich-footer">
       <div className="footer-grid-full">
@@ -26,6 +26,7 @@ export function Footer({ navigate, onEnterDomain }) {
           <a href="https://github.com/Kranthii13" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href="https://linkedin.com/in/kranthi-bachali13" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a href="mailto:kranthikumarss28@gmail.com">Email ↗</a>
+          {onOpenPortal && <button type="button" onClick={onOpenPortal}>Interactive Lab ↗</button>}
           <button type="button" onClick={onEnterDomain}>Domain World ↗</button>
         </div>
 
@@ -46,7 +47,7 @@ export function Footer({ navigate, onEnterDomain }) {
 
       <div className="footer-bottom-bar">
         <span>© 2026 Kranthi Bachali • React + Vite</span>
-        <span className="mono-dim">Press ⌘K for Command Palette • Click theme switch for Wipe</span>
+        <span className="mono-dim">Press ⌘K for Command Palette • Palette &amp; dark/light switch in header</span>
       </div>
     </footer>
   )

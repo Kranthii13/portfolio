@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { AnimeWorldGameEngine } from '../game/AnimeWorldGameEngine'
 import { sfx } from '../game/soundEngine'
-import confetti from 'canvas-confetti'
 import './AnimeExplorableWorld.css'
 
 export function AnimeExplorableWorld({ onExit }) {
@@ -47,37 +46,24 @@ export function AnimeExplorableWorld({ onExit }) {
 
   // Virtual HUD Button triggers
   const handleAttack = () => {
-    if (engineRef.current) engineRef.current.basicAttack()
-  }
-
-  const handleJump = () => {
-    if (engineRef.current) engineRef.current.jump()
-  }
-
-  const handleDash = () => {
-    if (engineRef.current) engineRef.current.dash()
+    engineRef.current?.basicAttack()
   }
 
   const handleSkillQ = () => {
-    if (engineRef.current) engineRef.current.castSkillQ()
+    engineRef.current?.castSkillQ()
   }
 
   const handleSkillE = () => {
-    if (engineRef.current) engineRef.current.castSkillE()
+    engineRef.current?.castSkillE()
   }
 
   const handleSkillR = () => {
-    if (engineRef.current) engineRef.current.castSkillR()
+    engineRef.current?.castSkillR()
   }
 
   const handleUltimate = () => {
     if (engineRef.current && hud.isDomainReady) {
       engineRef.current.castUltimate()
-      confetti({
-        particleCount: 100,
-        spread: 120,
-        origin: { y: 0.6 }
-      })
     }
   }
 

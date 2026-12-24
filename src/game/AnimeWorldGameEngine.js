@@ -1,5 +1,70 @@
 import { sfx } from './soundEngine'
 
+/**
+ * Removes baked-in dark grey/black checkerboard backgrounds from opaque JPG sprites
+ * using a border-seeded flood-fill so dark clothing/armor inside the bright aura outline stays intact.
+ */
+function stripExteriorCheckerboard(img, options = {}) {
+  const maxLum = options.maxLum ?? 68
+  const maxSat = options.maxSat ?? 24
+  const w = img.naturalWidth
+  const h = img.naturalHeight
+  if (!w || !h) return img
+
+  const off = document.createElement('canvas')
+  off.width = w
+  off.height = h
+  const ctx = off.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(img, 0, 0)
+  const imageData = ctx.getImageData(0, 0, w, h)
+  const d = imageData.data
+  const visited = new Uint8Array(w * h)
+  const queue = new Int32Array(w * h)
+  let head = 0
+  let tail = 0
+
+  const isBg = (idx) => {
+    const p = idx * 4
+    const r = d[p]
+    const g = d[p + 1]
+    const b = d[p + 2]
+    const max = Math.max(r, g, b)
+    const min = Math.min(r, g, b)
+    const lum = (r + g + b) / 3
+    return lum <= maxLum && (max - min) <= maxSat
+  }
+
+  const push = (idx) => {
+    if (!visited[idx] && isBg(idx)) {
+      visited[idx] = 1
+      queue[tail++] = idx
+    }
+  }
+
+  for (let x = 0; x < w; x++) {
+    push(x)
+    push((h - 1) * w + x)
+  }
+  for (let y = 1; y < h - 1; y++) {
+    push(y * w)
+    push(y * w + (w - 1))
+  }
+
+  while (head < tail) {
+    const idx = queue[head++]
+    d[idx * 4 + 3] = 0
+    const x = idx % w
+    const y = (idx - x) / w
+    if (x > 0) push(idx - 1)
+    if (x < w - 1) push(idx + 1)
+    if (y > 0) push(idx - w)
+    if (y < h - 1) push(idx + w)
+  }
+
+  ctx.putImageData(imageData, 0, 0)
+  return off
+}
+
 // 2D Canvas Sprite-Based Real Anime Combat & World Exploration Game Engine
 export class AnimeWorldGameEngine {
   constructor(canvas, onUpdateUI) {
@@ -15,18 +80,22 @@ export class AnimeWorldGameEngine {
     this.worldHeight = 1000
     this.camera = { x: 0, y: 0 }
 
+    // Responsive floor Y (updated on resize so player feet always clear bottom HUD)
+    this.groundY = 560
+
     // Player State
     this.player = {
       x: 300,
-      y: 680,
+      y: this.groundY - 130,
       vx: 0,
       vy: 0,
-      width: 90,
+      width: 96,
       height: 130,
       facing: 1, // 1: right, -1: left
       isGrounded: true,
       isDashing: false,
       dashCooldown: 0,
+      skillCooldowns: { q: 0, e: 0, r: 0 },
       state: 'idle', // idle, run, jump, attack, skill_q, skill_e, skill_r, ultimate
       animFrame: 0,
       animTimer: 0,
@@ -41,12 +110,12 @@ export class AnimeWorldGameEngine {
 
     // Boss & Enemies
     this.boss = {
-      x: 1750,
-      y: 620,
+      x: 1550,
+      y: this.groundY - 210,
       vx: 0,
       vy: 0,
-      width: 160,
-      height: 200,
+      width: 190,
+      height: 210,
       facing: -1,
       health: 400,
       maxHealth: 400,
@@ -58,16 +127,16 @@ export class AnimeWorldGameEngine {
 
     // Training Dummies & Minions in World
     this.dummies = [
-      { x: 750, y: 680, width: 70, height: 110, health: 100, maxHealth: 100, hitFlash: 0, name: 'Cursed Straw Dummy' },
-      { x: 1200, y: 680, width: 70, height: 110, health: 100, maxHealth: 100, hitFlash: 0, name: 'Spirit Shrine Guardian' }
+      { x: 750, y: this.groundY - 110, width: 62, height: 110, health: 100, maxHealth: 100, hitFlash: 0, name: 'Cursed Straw Dummy' },
+      { x: 1150, y: this.groundY - 110, width: 62, height: 110, health: 100, maxHealth: 100, hitFlash: 0, name: 'Spirit Shrine Guardian' }
     ]
 
     // Collectible Energy Runes scattered in the world
     this.collectibles = [
-      { x: 550, y: 650, radius: 16, collected: false, color: '#00e5ff', label: 'Cursed Orb' },
-      { x: 950, y: 560, radius: 16, collected: false, color: '#a855f7', label: 'Shadow Shard' },
-      { x: 1450, y: 620, radius: 16, collected: false, color: '#ffbd2e', label: 'Nika Sun Rune' },
-      { x: 2100, y: 650, radius: 20, collected: false, color: '#ff2d55', label: 'Domain Core' }
+      { x: 550, y: this.groundY - 40, radius: 14, collected: false, color: '#38bdf8', label: 'Cursed Orb' },
+      { x: 950, y: this.groundY - 110, radius: 14, collected: false, color: '#a855f7', label: 'Shadow Shard' },
+      { x: 1380, y: this.groundY - 50, radius: 14, collected: false, color: '#fbbf24', label: 'Nika Sun Rune' },
+      { x: 1950, y: this.groundY - 40, radius: 16, collected: false, color: '#fb7185', label: 'Domain Core' }
     ]
 
     // Active Combat Hitboxes & Visual Attack Slashes
@@ -80,14 +149,30 @@ export class AnimeWorldGameEngine {
     // Controls
     this.keys = { left: false, right: false, up: false, down: false, space: false, shift: false }
 
-    // Load Game Textures
+    // Load Game Textures & strip baked-in fake checkerboard backgrounds on offscreen canvas
     this.bgImage = new Image()
     this.bgImage.src = '/assets/anime/anime_city_shrine_1790664093818.jpg'
 
+    this.spritesCanvas = null
     this.spritesImage = new Image()
+    this.spritesImage.onload = () => {
+      try {
+        this.spritesCanvas = stripExteriorCheckerboard(this.spritesImage, { maxLum: 66, maxSat: 26 })
+      } catch {
+        this.spritesCanvas = null
+      }
+    }
     this.spritesImage.src = '/assets/anime/anime_cel_hero_sprites_1790664178077.jpg'
 
+    this.bossCanvas = null
     this.bossImage = new Image()
+    this.bossImage.onload = () => {
+      try {
+        this.bossCanvas = stripExteriorCheckerboard(this.bossImage, { maxLum: 66, maxSat: 26 })
+      } catch {
+        this.bossCanvas = null
+      }
+    }
     this.bossImage.src = '/assets/anime/cursed_demon_boss_1790664305803.jpg'
 
     this.initWorld()
@@ -114,6 +199,9 @@ export class AnimeWorldGameEngine {
   setupListeners() {
     this.handleKeyDown = (e) => {
       const k = e.key.toLowerCase()
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) {
+        e.preventDefault()
+      }
       if (k === 'a' || k === 'arrowleft') this.keys.left = true
       if (k === 'd' || k === 'arrowright') this.keys.right = true
       if (k === 'w' || k === 'arrowup' || k === ' ') this.jump()
@@ -132,7 +220,8 @@ export class AnimeWorldGameEngine {
     }
 
     this.handleMouseDown = (e) => {
-      if (e.button === 0) {
+      // Only trigger basic attacks when clicking directly on the canvas, never on HUD buttons
+      if (e.button === 0 && e.target === this.canvas) {
         this.basicAttack()
       }
     }
@@ -140,6 +229,14 @@ export class AnimeWorldGameEngine {
     this.handleResize = () => {
       this.canvas.width = window.innerWidth
       this.canvas.height = window.innerHeight
+      this.groundY = Math.max(380, Math.min(window.innerHeight - 120, Math.round(window.innerHeight * 0.8)))
+      if (this.player.isGrounded) {
+        this.player.y = this.groundY - this.player.height
+      }
+      this.boss.y = this.groundY - this.boss.height
+      this.dummies.forEach((d) => { d.y = this.groundY - d.height })
+      const runeOffsets = [45, 120, 65, 50]
+      this.collectibles.forEach((c, idx) => { c.y = this.groundY - (runeOffsets[idx] || 50) })
     }
 
     window.addEventListener('keydown', this.handleKeyDown)
@@ -210,80 +307,83 @@ export class AnimeWorldGameEngine {
 
   // Skill Q: Lapse Blue Gravity Vortex
   castSkillQ() {
-    if (this.player.state === 'ultimate') return
+    if (this.player.state === 'ultimate' || this.player.skillCooldowns.q > 0) return
+    this.player.skillCooldowns.q = 55
     this.player.state = 'skill_q'
     sfx.playBlast()
-    this.gainEnergy(20)
+    this.gainEnergy(14)
     this.incrementCombo()
 
     this.projectiles.push({
       x: this.player.x + (this.player.facing === 1 ? 80 : -80),
-      y: this.player.y + 40,
+      y: this.player.y + 52,
       vx: this.player.facing * 14,
-      radius: 35,
-      life: 50,
+      radius: 30,
+      life: 55,
       damage: 40,
-      color: '#0071e3',
+      color: '#38bdf8',
       name: 'Lapse: Blue Vortex'
     })
 
     setTimeout(() => {
       if (this.player.state === 'skill_q') this.player.state = 'idle'
-    }, 350)
+    }, 320)
   }
 
   // Skill E: Reversal Red Shockwave
   castSkillE() {
-    if (this.player.state === 'ultimate') return
+    if (this.player.state === 'ultimate' || this.player.skillCooldowns.e > 0) return
+    this.player.skillCooldowns.e = 80
     this.player.state = 'skill_e'
     sfx.playBlast()
-    this.gainEnergy(25)
+    this.gainEnergy(16)
     this.incrementCombo()
 
     this.slashEffects.push({
-      x: this.player.facing === 1 ? this.player.x + 50 : this.player.x - 180,
-      y: this.player.y - 20,
-      width: 220,
+      x: this.player.facing === 1 ? this.player.x + 55 : this.player.x - 165,
+      y: this.player.y - 10,
+      width: 210,
       height: 150,
       facing: this.player.facing,
       life: 20,
       maxLife: 20,
-      color: '#ef4444',
+      color: '#fb7185',
       damage: 55,
       name: 'Reversal: Red Burst'
     })
 
     setTimeout(() => {
       if (this.player.state === 'skill_e') this.player.state = 'idle'
-    }, 400)
+    }, 360)
   }
 
   // Skill R: Black Flash Spatial Distortion
   castSkillR() {
-    if (this.player.state === 'ultimate') return
+    if (this.player.state === 'ultimate' || this.player.skillCooldowns.r > 0) return
+    this.player.skillCooldowns.r = 120
     this.player.state = 'skill_r'
     sfx.playBlast()
-    this.gainEnergy(30)
+    this.gainEnergy(20)
     this.incrementCombo()
 
     // Teleport dash forward & impact
-    this.player.x += this.player.facing * 180
+    this.player.x += this.player.facing * 165
     this.slashEffects.push({
-      x: this.player.x - 60,
-      y: this.player.y - 30,
-      width: 200,
-      height: 160,
+      x: this.player.x - 55,
+      y: this.player.y - 20,
+      width: 195,
+      height: 155,
       facing: this.player.facing,
       life: 22,
       maxLife: 22,
-      color: '#a855f7',
+      color: '#fbbf24',
       damage: 80,
       name: 'BLACK FLASH (黒閃)'
     })
 
     setTimeout(() => {
       if (this.player.state === 'skill_r') this.player.state = 'idle'
-    }, 450)
+    }, 420)
   }
 
   // Ultimate F: Domain Expansion Infinite Void
@@ -438,6 +538,10 @@ export class AnimeWorldGameEngine {
   }
 
   update(dt) {
+    // Normalize frame delta to 60fps baseline so physics match across 60Hz/120Hz/144Hz monitors
+    const step = Math.min(Math.max(dt || 1 / 60, 0.001) * 60, 2.5)
+    const floorTop = this.groundY - this.player.height
+
     // 1. Locomotion Movement & Gravity
     if (this.player.state !== 'ultimate') {
       if (this.keys.left) {
@@ -449,20 +553,19 @@ export class AnimeWorldGameEngine {
         this.player.facing = 1
         if (this.player.isGrounded && this.player.state !== 'attack') this.player.state = 'run'
       } else if (!this.player.isDashing) {
-        this.player.vx *= 0.75
+        this.player.vx *= Math.pow(0.75, step)
         if (this.player.isGrounded && this.player.state === 'run') this.player.state = 'idle'
       }
 
       // Gravity
-      this.player.y += this.player.vy
-      this.player.x += this.player.vx
+      this.player.y += this.player.vy * step
+      this.player.x += this.player.vx * step
 
-      const groundY = 680
-      if (this.player.y < groundY) {
-        this.player.vy += 0.85 // Gravity pull
+      if (this.player.y < floorTop) {
+        this.player.vy += 0.85 * step
         this.player.isGrounded = false
       } else {
-        this.player.y = groundY
+        this.player.y = floorTop
         this.player.vy = 0
         this.player.isGrounded = true
       }
@@ -471,11 +574,14 @@ export class AnimeWorldGameEngine {
       this.player.x = Math.max(50, Math.min(this.worldWidth - 120, this.player.x))
     }
 
-    if (this.player.dashCooldown > 0) this.player.dashCooldown -= 1
+    if (this.player.dashCooldown > 0) this.player.dashCooldown = Math.max(0, this.player.dashCooldown - step)
+    if (this.player.skillCooldowns.q > 0) this.player.skillCooldowns.q = Math.max(0, this.player.skillCooldowns.q - step)
+    if (this.player.skillCooldowns.e > 0) this.player.skillCooldowns.e = Math.max(0, this.player.skillCooldowns.e - step)
+    if (this.player.skillCooldowns.r > 0) this.player.skillCooldowns.r = Math.max(0, this.player.skillCooldowns.r - step)
 
     // Combo decay
     if (this.player.comboTimer > 0) {
-      this.player.comboTimer -= 1
+      this.player.comboTimer -= step
       if (this.player.comboTimer <= 0) {
         this.player.combo = 0
         this.updateHUD()
@@ -484,8 +590,8 @@ export class AnimeWorldGameEngine {
 
     // 2. Camera follows player smoothly
     const targetCamX = this.player.x - this.canvas.width * 0.4
-    this.camera.x += (targetCamX - this.camera.x) * 0.1
-    this.camera.x = Math.max(0, Math.min(this.worldWidth - this.canvas.width, this.camera.x))
+    this.camera.x += (targetCamX - this.camera.x) * Math.min(0.1 * step, 1)
+    this.camera.x = Math.max(0, Math.min(Math.max(0, this.worldWidth - this.canvas.width), this.camera.x))
 
     // 3. Boss AI
     if (this.boss.health > 0) {
@@ -494,7 +600,7 @@ export class AnimeWorldGameEngine {
 
       // Move toward player if in range
       if (Math.abs(distToPlayer) > 140 && Math.abs(distToPlayer) < 800) {
-        this.boss.x += this.boss.facing * 2.2
+        this.boss.x += this.boss.facing * 2.2 * step
       } else if (Math.abs(distToPlayer) <= 140) {
         // Boss Attack
         if (this.boss.attackCooldown <= 0) {
@@ -505,15 +611,15 @@ export class AnimeWorldGameEngine {
             x: this.player.x,
             y: this.player.y - 20,
             text: '-20 HP',
-            color: '#ef4444',
+            color: '#fb7185',
             scale: 1.3,
             life: 40
           })
           this.updateHUD()
         }
       }
-      if (this.boss.attackCooldown > 0) this.boss.attackCooldown -= 1
-      if (this.boss.hitFlash > 0) this.boss.hitFlash -= 1
+      if (this.boss.attackCooldown > 0) this.boss.attackCooldown -= step
+      if (this.boss.hitFlash > 0) this.boss.hitFlash -= step
     }
 
     // 4. Update Collectibles
@@ -598,17 +704,30 @@ export class AnimeWorldGameEngine {
     // Translate by Camera
     ctx.translate(-this.camera.x, 0)
 
-    // 1. Parallax Anime World Shrine Background
+    // 1. Parallax Anime World Shrine Background scaled cleanly to viewport height
     if (this.bgImage.complete && this.bgImage.naturalWidth > 0) {
-      ctx.drawImage(this.bgImage, 0, 0, this.worldWidth, this.worldHeight)
+      const bgHeight = Math.max(canvas.height, 700)
+      ctx.drawImage(this.bgImage, 0, 0, this.worldWidth, bgHeight)
     } else {
-      ctx.fillStyle = '#060814'
-      ctx.fillRect(0, 0, this.worldWidth, this.worldHeight)
+      ctx.fillStyle = '#07090f'
+      ctx.fillRect(0, 0, this.worldWidth, canvas.height)
     }
 
-    // 2. Render Ground & Neon Gateways
-    ctx.fillStyle = 'rgba(0, 229, 255, 0.15)'
-    ctx.fillRect(0, 810, this.worldWidth, 190)
+    // 2. Subtle grounded vignette horizon strip (replaces flat neon slab)
+    const groundGrad = ctx.createLinearGradient(0, this.groundY - 24, 0, canvas.height)
+    groundGrad.addColorStop(0, 'rgba(7, 9, 15, 0)')
+    groundGrad.addColorStop(0.28, 'rgba(7, 9, 15, 0.55)')
+    groundGrad.addColorStop(1, 'rgba(7, 9, 15, 0.88)')
+    ctx.fillStyle = groundGrad
+    ctx.fillRect(0, this.groundY - 24, this.worldWidth, canvas.height - (this.groundY - 24))
+
+    // Crisp subtle floor contact line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(0, this.groundY)
+    ctx.lineTo(this.worldWidth, this.groundY)
+    ctx.stroke()
 
     // 3. Render Collectible Runes
     this.collectibles.forEach((c) => {
@@ -617,104 +736,162 @@ export class AnimeWorldGameEngine {
         ctx.beginPath()
         ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2)
         ctx.fillStyle = c.color
-        ctx.shadowBlur = 20
+        ctx.shadowBlur = 16
         ctx.shadowColor = c.color
         ctx.fill()
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 1.5
+        ctx.stroke()
         ctx.restore()
       }
     })
 
-    // 4. Render Training Dummies
+    // 4. Render Stylized Shrine Training Dummies
     this.dummies.forEach((d) => {
       ctx.save()
-      ctx.fillStyle = d.hitFlash > 0 ? '#ffffff' : '#4a2c11'
-      ctx.fillRect(d.x, d.y, d.width, d.height)
-      // Name & HP Bar
-      ctx.fillStyle = '#ffffff'
-      ctx.font = 'bold 12px sans-serif'
-      ctx.fillText(d.name, d.x - 10, d.y - 15)
-      ctx.fillStyle = '#ef4444'
-      ctx.fillRect(d.x, d.y - 10, d.width * (d.health / d.maxHealth), 6)
+      const cx = d.x + d.width / 2
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+      ctx.beginPath()
+      ctx.ellipse(cx, this.groundY + 2, 32, 7, 0, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Wooden post
+      ctx.fillStyle = d.hitFlash > 0 ? '#ffffff' : '#573c28'
+      ctx.fillRect(cx - 6, d.y + 52, 12, d.height - 52)
+      // Crossbar arms
+      ctx.fillRect(d.x + 6, d.y + 36, d.width - 12, 10)
+      // Straw torso
+      ctx.fillStyle = d.hitFlash > 0 ? '#ffffff' : '#85583a'
+      ctx.beginPath()
+      ctx.roundRect(d.x + 12, d.y + 26, d.width - 24, 42, 10)
+      ctx.fill()
+      // Head
+      ctx.fillStyle = d.hitFlash > 0 ? '#ffffff' : '#a16c47'
+      ctx.beginPath()
+      ctx.arc(cx, d.y + 15, 14, 0, Math.PI * 2)
+      ctx.fill()
+      // Shrine ribbon
+      ctx.fillStyle = '#be123c'
+      ctx.fillRect(d.x + 14, d.y + 32, d.width - 28, 6)
+
+      // Name & crisp HP Bar
+      ctx.fillStyle = '#e2e8f0'
+      ctx.font = '600 11px "JetBrains Mono", monospace'
+      ctx.textAlign = 'center'
+      ctx.fillText(d.name, cx, d.y - 16)
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'
+      ctx.fillRect(d.x, d.y - 10, d.width, 5)
+      ctx.fillStyle = '#fb7185'
+      ctx.fillRect(d.x, d.y - 10, d.width * (d.health / d.maxHealth), 5)
       ctx.restore()
       if (d.hitFlash > 0) d.hitFlash -= 1
     })
 
-    // 5. Render Boss (Shadow Cursed Goliath)
+    // 5. Render Boss (Shadow Cursed Goliath) with checkerboard stripped
     if (this.boss.health > 0) {
+      const bossSrc = this.bossCanvas || (this.bossImage.complete && this.bossImage.naturalWidth > 0 ? this.bossImage : null)
       ctx.save()
-      if (this.bossImage.complete && this.bossImage.naturalWidth > 0) {
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)'
+      ctx.beginPath()
+      ctx.ellipse(this.boss.x + this.boss.width / 2, this.groundY + 4, 82, 14, 0, 0, Math.PI * 2)
+      ctx.fill()
+      if (bossSrc) {
         if (this.boss.hitFlash > 0) {
-          ctx.filter = 'brightness(2.5)'
+          ctx.filter = 'brightness(2.2)'
         }
         if (this.boss.facing === 1) {
           ctx.translate(this.boss.x + this.boss.width, this.boss.y)
           ctx.scale(-1, 1)
-          ctx.drawImage(this.bossImage, 0, 0, this.boss.width, this.boss.height)
+          ctx.drawImage(bossSrc, 0, 0, this.boss.width, this.boss.height)
         } else {
-          ctx.drawImage(this.bossImage, this.boss.x, this.boss.y, this.boss.width, this.boss.height)
+          ctx.drawImage(bossSrc, this.boss.x, this.boss.y, this.boss.width, this.boss.height)
         }
       } else {
-        ctx.fillStyle = this.boss.hitFlash > 0 ? '#ffffff' : '#2d0000'
+        ctx.fillStyle = this.boss.hitFlash > 0 ? '#ffffff' : '#4c0519'
         ctx.fillRect(this.boss.x, this.boss.y, this.boss.width, this.boss.height)
       }
       ctx.restore()
     }
 
-    // 6. Render Anime Hero (Sprite-Based)
+    // 6. Render Anime Hero (Sprite-Based with checkerboard stripped)
     ctx.save()
     const p = this.player
 
-    // Aura Glow around player
-    ctx.shadowBlur = 25
-    ctx.shadowColor = '#00e5ff'
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+    ctx.beginPath()
+    ctx.ellipse(p.x + p.width / 2, this.groundY + 2, 34, 9, 0, 0, Math.PI * 2)
+    ctx.fill()
 
-    if (this.spritesImage.complete && this.spritesImage.naturalWidth > 0) {
-      // Crop corresponding action pose from sprite sheet
-      let sx = 0
-      const sy = 0
-      const sw = this.spritesImage.naturalWidth / 4
-      const sh = this.spritesImage.naturalHeight
+    const heroSrc = this.spritesCanvas || (this.spritesImage.complete && this.spritesImage.naturalWidth > 0 ? this.spritesImage : null)
+    if (heroSrc) {
+      const sheetW = heroSrc.width || heroSrc.naturalWidth
+      const sheetH = heroSrc.height || heroSrc.naturalHeight
+      // Slightly tuned slice windows to avoid adjacent pose bleed
+      const slices = [
+        [0, sheetW * 0.245],
+        [sheetW * 0.245, sheetW * 0.26],
+        [sheetW * 0.505, sheetW * 0.235],
+        [sheetW * 0.74, sheetW * 0.26]
+      ]
+      let frameIdx = 0
+      if (p.state === 'idle') frameIdx = 0
+      else if (p.state === 'run') frameIdx = 1
+      else if (p.state === 'jump' || p.state === 'attack') frameIdx = 2
+      else frameIdx = 3
 
-      if (p.state === 'idle') sx = 0
-      else if (p.state === 'run') sx = sw * 1
-      else if (p.state === 'jump' || p.state === 'attack') sx = sw * 2
-      else sx = sw * 3 // skill / ultimate pose
-
+      const [sx, sw] = slices[frameIdx]
       ctx.save()
       if (p.facing === -1) {
         ctx.translate(p.x + p.width, p.y)
         ctx.scale(-1, 1)
-        ctx.drawImage(this.spritesImage, sx, sy, sw, sh, 0, 0, p.width, p.height)
+        ctx.drawImage(heroSrc, sx, 0, sw, sheetH, 0, 0, p.width, p.height)
       } else {
-        ctx.drawImage(this.spritesImage, sx, sy, sw, sh, p.x, p.y, p.width, p.height)
+        ctx.drawImage(heroSrc, sx, 0, sw, sheetH, p.x, p.y, p.width, p.height)
       }
       ctx.restore()
     } else {
-      ctx.fillStyle = '#00e5ff'
+      ctx.fillStyle = '#38bdf8'
       ctx.fillRect(p.x, p.y, p.width, p.height)
     }
     ctx.restore()
 
-    // 7. Render Projectiles (Lapse Blue)
+    // 7. Render Projectiles (Lapse Blue) with concentric core glow
     this.projectiles.forEach((proj) => {
       ctx.save()
+      const grad = ctx.createRadialGradient(proj.x, proj.y, 4, proj.x, proj.y, proj.radius)
+      grad.addColorStop(0, '#ffffff')
+      grad.addColorStop(0.45, proj.color)
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)')
+      ctx.fillStyle = grad
       ctx.beginPath()
-      ctx.arc(proj.x, proj.y, proj.radius, 0, Math.PI * 2)
-      ctx.fillStyle = proj.color
-      ctx.shadowBlur = 30
-      ctx.shadowColor = proj.color
+      ctx.arc(proj.x, proj.y, proj.radius * 1.25, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
     })
 
-    // 8. Render Slash Effects (Katana wave / Reversal Red / Black Flash)
+    // 8. Render Tapered Crescent Slash Arcs (replaces plain fillRect blocks)
     this.slashEffects.forEach((s) => {
+      const alpha = s.life / s.maxLife
+      const cx = s.x + s.width / 2
+      const cy = s.y + s.height / 2
       ctx.save()
-      ctx.fillStyle = s.color
-      ctx.shadowBlur = 25
+      ctx.translate(cx, cy)
+      ctx.scale(s.facing, 1)
+      ctx.globalAlpha = alpha
+      ctx.strokeStyle = s.color
+      ctx.lineWidth = (s.height * 0.16) * alpha + 3
+      ctx.lineCap = 'round'
+      ctx.shadowBlur = 18
       ctx.shadowColor = s.color
-      ctx.globalAlpha = s.life / s.maxLife
-      ctx.fillRect(s.x, s.y, s.width, s.height)
+      ctx.beginPath()
+      ctx.arc(-s.width * 0.12, 0, s.width * 0.42, -0.88, 0.88)
+      ctx.stroke()
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = Math.max(1.5, 4 * alpha)
+      ctx.stroke()
       ctx.restore()
     })
 

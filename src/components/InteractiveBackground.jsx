@@ -1,173 +1,96 @@
 import { useEffect, useRef } from 'react'
 
-export function InteractiveBackground({ isDark }) {
+const THEME_RGB = {
+  midnight: ['59, 130, 246', '139, 92, 246'],
+  gold: ['212, 175, 99', '161, 130, 72'],
+  emerald: ['16, 185, 129', '20, 184, 166'],
+  crimson: ['225, 29, 72', '244, 63, 94'],
+  pearl: ['37, 99, 235', '99, 102, 241']
+}
+
+export function InteractiveBackground({ isDark, theme = 'midnight' }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const ctx = canvas.getContext('2d')
-    let animationFrameId
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = canvas.getContext('2d', { alpha: true })
+    let rafId
+    let lastDraw = 0
     let width = window.innerWidth
     let height = window.innerHeight
+    const [rgb1, rgb2] = THEME_RGB[theme] || THEME_RGB.gold
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
       width = window.innerWidth
       height = window.innerHeight
-      canvas.width = width * dpr
-      canvas.height = height * dpr
+      // Keep canvas at 1x CSS pixels for crisp soft glow with 4x less GPU fill-rate
+      canvas.width = width
+      canvas.height = height
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
-
     resize()
-    window.addEventListener('resize', resize)
+    window.addEventListener('resize', resize, { passive: true })
 
-    // Subtle floating constellation nodes
-    const nodeCount = Math.min(Math.floor((width * height) / 42000), 34)
-    const nodes = Array.from({ length: nodeCount }, () => ({
+    const count = Math.min(Math.floor((width * height) / 75000), 18)
+    const nodes = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: (Math.random() - 0.5) * 0.24,
-      r: 1.2 + Math.random() * 1.4
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      r: 1.3 + Math.random() * 1.2
     }))
 
-    const targetMouse = { x: width * 0.5, y: height * 0.28 }
-    const currentMouse = { x: width * 0.5, y: height * 0.28 }
-    const ripples = []
+    const target = { x: width * 0.5, y: height * 0.28 }
+    const curr = { x: width * 0.5, y: height * 0.28 }
+    const onMove = (e) => { target.x = e.clientX; target.y = e.clientY }
+    window.addEventListener('mousemove', onMove, { passive: true })
 
-    const handlePointerMove = (e) => {
-      targetMouse.x = e.clientX
-      targetMouse.y = e.clientY
-    }
+    const render = (now) => {
+      rafId = requestAnimationFrame(render)
+      // Pause when tab is backgrounded and cap at ~30fps so foreground UI stays silky smooth
+      if (document.hidden || now - lastDraw < 32) return
+      lastDraw = now
 
-    const handlePointerDown = (e) => {
-      if (prefersReduced) return
-      ripples.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: 8,
-        maxRadius: 210,
-        alpha: isDark ? 0.28 : 0.16
-      })
-    }
-
-    window.addEventListener('mousemove', handlePointerMove, { passive: true })
-    window.addEventListener('mousedown', handlePointerDown)
-
-    const render = () => {
       ctx.clearRect(0, 0, width, height)
+      curr.x += (target.x - curr.x) * 0.14
+      curr.y += (target.y - curr.y) * 0.14
 
-      // Smooth cursor interpolation
-      currentMouse.x += (targetMouse.x - currentMouse.x) * 0.08
-      currentMouse.y += (targetMouse.y - currentMouse.y) * 0.08
-
-      // Cursor spotlight aura
-      const spotlightRadius = 460
-      const gradient = ctx.createRadialGradient(
-        currentMouse.x,
-        currentMouse.y,
-        0,
-        currentMouse.x,
-        currentMouse.y,
-        spotlightRadius
-      )
-      if (isDark) {
-        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.14)')
-        gradient.addColorStop(0.45, 'rgba(139, 92, 246, 0.07)')
-        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
-      } else {
-        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.09)')
-        gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.035)')
-        gradient.addColorStop(1, 'rgba(250, 250, 252, 0)')
-      }
-      ctx.fillStyle = gradient
+      const grad = ctx.createRadialGradient(curr.x, curr.y, 0, curr.x, curr.y, 360)
+      grad.addColorStop(0, `rgba(${rgb1}, ${isDark ? 0.12 : 0.08})`)
+      grad.addColorStop(0.55, `rgba(${rgb2}, ${isDark ? 0.045 : 0.025})`)
+      grad.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = grad
       ctx.beginPath()
-      ctx.arc(currentMouse.x, currentMouse.y, spotlightRadius, 0, Math.PI * 2)
+      ctx.arc(curr.x, curr.y, 360, 0, Math.PI * 2)
       ctx.fill()
 
-      // Constellation particles & fine lines
-      if (!prefersReduced) {
-        const dotColor = isDark ? 'rgba(148, 163, 184, 0.34)' : 'rgba(59, 130, 246, 0.24)'
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i]
-          n.x += n.vx
-          n.y += n.vy
-          if (n.x < 0 || n.x > width) n.vx *= -1
-          if (n.y < 0 || n.y > height) n.vy *= -1
+      ctx.fillStyle = `rgba(${rgb1}, ${isDark ? 0.3 : 0.2})`
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i]
+        n.x += n.vx; n.y += n.vy
+        if (n.x < 0 || n.x > width) n.vx *= -1
+        if (n.y < 0 || n.y > height) n.vy *= -1
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill()
 
-          ctx.fillStyle = dotColor
-          ctx.beginPath()
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
-          ctx.fill()
-
-          // Connect nearby nodes softly
-          for (let j = i + 1; j < nodes.length; j++) {
-            const m = nodes[j]
-            const dx = n.x - m.x
-            const dy = n.y - m.y
-            const dist = Math.hypot(dx, dy)
-            if (dist < 145) {
-              const alpha = (1 - dist / 145) * (isDark ? 0.14 : 0.08)
-              ctx.strokeStyle = isDark ? `rgba(96, 165, 250, ${alpha})` : `rgba(59, 130, 246, ${alpha})`
-              ctx.lineWidth = 0.8
-              ctx.beginPath()
-              ctx.moveTo(n.x, n.y)
-              ctx.lineTo(m.x, m.y)
-              ctx.stroke()
-            }
-          }
-
-          // Connect cursor to nearby nodes
-          const mdx = n.x - currentMouse.x
-          const mdy = n.y - currentMouse.y
-          const mDist = Math.hypot(mdx, mdy)
-          if (mDist < 170) {
-            const alpha = (1 - mDist / 170) * (isDark ? 0.26 : 0.16)
-            ctx.strokeStyle = isDark ? `rgba(167, 139, 250, ${alpha})` : `rgba(99, 102, 241, ${alpha})`
-            ctx.lineWidth = 1
-            ctx.beginPath()
-            ctx.moveTo(n.x, n.y)
-            ctx.lineTo(currentMouse.x, currentMouse.y)
-            ctx.stroke()
-          }
+        const dist = Math.hypot(n.x - curr.x, n.y - curr.y)
+        if (dist < 155) {
+          ctx.strokeStyle = `rgba(${rgb2}, ${(1 - dist / 155) * (isDark ? 0.26 : 0.15)})`
+          ctx.lineWidth = 0.9
+          ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(curr.x, curr.y); ctx.stroke()
         }
       }
-
-      // Click shockwave ripples
-      for (let r = ripples.length - 1; r >= 0; r--) {
-        const ripple = ripples[r]
-        ctx.beginPath()
-        ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2)
-        ctx.strokeStyle = isDark
-          ? `rgba(96, 165, 250, ${ripple.alpha})`
-          : `rgba(59, 130, 246, ${ripple.alpha})`
-        ctx.lineWidth = 1.4
-        ctx.stroke()
-        ripple.radius += 3.2
-        ripple.alpha -= 0.0065
-        if (ripple.alpha <= 0 || ripple.radius >= ripple.maxRadius) {
-          ripples.splice(r, 1)
-        }
-      }
-
-      animationFrameId = requestAnimationFrame(render)
     }
 
-    render()
-
+    rafId = requestAnimationFrame(render)
     return () => {
+      cancelAnimationFrame(rafId)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('mousemove', handlePointerMove)
-      window.removeEventListener('mousedown', handlePointerDown)
-      cancelAnimationFrame(animationFrameId)
+      window.removeEventListener('mousemove', onMove)
     }
-  }, [isDark])
+  }, [isDark, theme])
 
   return (
     <>
@@ -176,7 +99,6 @@ export function InteractiveBackground({ isDark }) {
       <div className="ambient-background" aria-hidden="true">
         <div className="ambient-glow glow-1" />
         <div className="ambient-glow glow-2" />
-        <div className="ambient-glow glow-3" />
       </div>
     </>
   )

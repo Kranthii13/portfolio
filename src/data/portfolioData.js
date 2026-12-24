@@ -188,7 +188,7 @@ export const experiences = [
         flow: ['Natural Language', 'LangChain RAG', 'Trino Federation', 'Apache Iceberg'],
         points: [
           'Architected an end-to-end AI analytics platform enabling non-technical stakeholders to query petabyte-scale lakehouses using natural language.',
-          'Engineered a high-precision RAG pipeline with LangChain semantic retrieval and vector embeddings to deliver verified, hallucination-free answers.',
+          'Engineered a high-precision RAG pipeline with LangChain semantic retrieval and vector embeddings to deliver grounded, citation-backed answers with reduced hallucination rates.',
           'Integrated Trino query federation with Apache Iceberg tables to achieve sub-second execution speeds over massive lakehouse datasets.',
           'Built high-concurrency FastAPI microservices with 99.9% uptime and reactive Next.js dashboards featuring streaming AI chat.'
         ]
@@ -229,11 +229,21 @@ export const projects = [
     shortTitle: 'LifeFlow-FE',
     tag: 'Frontend Platform & Real-Time Dispatch',
     badge: 'Active Project',
+    role: 'Lead Frontend Engineer',
+    status: 'Active Development',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/LifeFlow-FE',
     demoUrl: null,
     description:
       'Real-time emergency blood coordination web app connecting hospitals and donors with live geolocation dispatch and inventory telemetry.',
+    problem:
+      'During urgent blood shortages, hospitals still rely on manual phone chains and static spreadsheets, adding critical minutes before matching donors respond.',
+    solution:
+      'Built a reactive TypeScript + React dispatch console backed by WebSocket streams that broadcast blood-group requests to nearby eligible donors and update hospital inventory live.',
     architecture: 'Microservices Frontend • WebSocket Live Feed • Geolocation Matrix',
+    flow: ['Hospital Alert', 'Geo Matching', 'WS Broadcast', 'Donor Confirm'],
+    deliverables: ['Live request dispatch console', 'Donor proximity radius filter', 'Hospital blood-bank inventory grid', 'Mobile-first emergency responder view'],
+    outcomes: ['Sub-second dispatch event delivery via persistent WebSockets', 'Clear blood-group scarcity alerts reducing manual lookup steps', 'Accessible high-contrast UI designed for high-stress triage'],
     keyFeatures: [
       'Real-time emergency blood request dispatch and donor proximity mapping.',
       'Automated donor response tracking with sub-second WebSocket updates.',
@@ -241,7 +251,7 @@ export const projects = [
     ],
     tech: ['React.js', 'TypeScript', 'Tailwind CSS', 'WebSockets', 'REST APIs'],
     accent: '#f43f5e',
-    gradient: 'linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)',
+    gradient: 'linear-gradient(135deg, #be123c 0%, #fb923c 100%)',
     metrics: ['<200ms WS', 'Live Geo']
   },
   {
@@ -252,19 +262,29 @@ export const projects = [
     shortTitle: 'AI-Service',
     tag: 'AI Architecture & LangChain',
     badge: 'Core AI',
+    role: 'AI & Backend Engineer',
+    status: 'Core Service',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/AI-Service',
     demoUrl: null,
     description:
       'Async FastAPI microservice powering semantic vector search, autonomous query-planning agents, and token-budgeted streaming LLM output.',
+    problem:
+      'Naive LLM wrappers hallucinate facts, blow through token budgets, and block HTTP workers under concurrent multi-step agent queries.',
+    solution:
+      'Engineered an async FastAPI pipeline combining semantic vector retrieval, LangChain query-planning agents, strict output validation, and SSE streaming with per-request token budgeting.',
     architecture: 'FastAPI Microservice • Vector Embeddings Index • OpenAI / LangChain',
+    flow: ['User Prompt', 'Vector Lookup', 'Agent Planner', 'Stream Output'],
+    deliverables: ['Async FastAPI orchestration layer', 'Embedding ingestion & similarity search', 'Multi-step LangChain query planner', 'Dockerized deployment config'],
+    outcomes: ['Non-blocking concurrency with async I/O & streaming chunks', 'Grounded answers linked to retrieved context snippets', 'Predictable LLM spend via hard token budgets & guardrails'],
     keyFeatures: [
-      'Semantic retrieval and vector search pipeline eliminating LLM hallucinations.',
+      'Semantic retrieval and vector search pipeline reducing unsupported LLM outputs.',
       'Autonomous query planning agents converting natural language questions into structured queries.',
       'Async high-concurrency pipeline with streaming responses and token budgeting.'
     ],
     tech: ['Python', 'FastAPI', 'LangChain', 'OpenAI APIs', 'Vector Embeddings', 'Docker'],
     accent: '#3b82f6',
-    gradient: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+    gradient: 'linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%)',
     metrics: ['RAG Engine', 'Streaming']
   },
   {
@@ -275,11 +295,21 @@ export const projects = [
     shortTitle: 'Api-Gateway',
     tag: 'Distributed Backend Infrastructure',
     badge: 'Infrastructure',
+    role: 'Backend Systems Engineer',
+    status: 'Production Pattern',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/Api-Gateway',
     demoUrl: null,
     description:
       'Stateless reverse proxy gateway enforcing JWT auth context injection, dynamic token-bucket rate limiting, and unified telemetry.',
+    problem:
+      'Duplicating JWT checks, CORS headers, rate limiting, and request logging inside every microservice creates security drift and operational sprawl.',
+    solution:
+      'Centralized ingress traffic behind a stateless Node.js reverse proxy validating JWT signatures once, injecting verified identity headers downstream, and throttling abusive bursts via token buckets.',
     architecture: 'Reverse Proxy • Token Bucket Rate Limiter • JWT Validation',
+    flow: ['Client Req', 'Rate Limiter', 'JWT Verify', 'Service Route'],
+    deliverables: ['Stateless JWT verification middleware', 'Per-IP & per-token rate limiting', 'Upstream routing & timeout handling', 'Structured request/latency telemetry'],
+    outcomes: ['Single consistent security boundary across all services', 'Reduced boilerplate inside downstream auth/ledger/AI repos', 'Immediate burst protection via configurable token buckets'],
     keyFeatures: [
       'Centralized authentication with stateless JWT token verification and user context injection.',
       'Dynamic rate limiting and DDoS protection per client IP/API token.',
@@ -287,7 +317,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'Express.js', 'JWT', 'Reverse Proxy', 'Security Headers'],
     accent: '#6366f1',
-    gradient: 'linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)',
+    gradient: 'linear-gradient(135deg, #4338ca 0%, #0891b2 100%)',
     metrics: ['Rate Limit', 'Zero-Trust']
   },
   {
@@ -298,11 +328,21 @@ export const projects = [
     shortTitle: 'User-Service',
     tag: 'Identity & Access Architecture',
     badge: 'Microservice',
+    role: 'Backend Engineer',
+    status: 'Production Pattern',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/User-Service',
     demoUrl: null,
     description:
       'Granular RBAC identity service with salted Bcrypt credentials, refresh token rotation, and strictly validated REST contracts.',
+    problem:
+      'Flat boolean admin flags and long-lived static JWTs break down quickly as multi-tenant teams require scoped permissions and safe session revocation.',
+    solution:
+      'Designed a relational PostgreSQL RBAC schema paired with salted Bcrypt password hashing, short-lived access tokens, rotating refresh tokens, and strict schema validation at every endpoint.',
     architecture: 'PostgreSQL Relational Storage • Bcrypt Hashing • RBAC Policies',
+    flow: ['Auth Request', 'Bcrypt Check', 'RBAC Policy', 'Token Rotate'],
+    deliverables: ['User registration & login API', 'Role & permission assignment tree', 'Refresh token rotation lifecycle', 'Containerized PostgreSQL setup'],
+    outcomes: ['Least-privilege access control across roles and resources', 'Mitigated replay risk through rotating refresh tokens', 'Deterministic error contracts across all auth endpoints'],
     keyFeatures: [
       'Role-based access control (RBAC) with granular permission trees.',
       'Secure password hashing with salted Bcrypt and session refresh rotation.',
@@ -310,7 +350,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'Express.js', 'PostgreSQL', 'Bcrypt', 'Docker'],
     accent: '#10b981',
-    gradient: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+    gradient: 'linear-gradient(135deg, #047857 0%, #0e7490 100%)',
     metrics: ['RBAC Tree', 'ACID DB']
   },
   {
@@ -321,11 +361,21 @@ export const projects = [
     shortTitle: 'Finance-Service',
     tag: 'Financial Data & Double-Entry Accounting',
     badge: 'FinTech',
+    role: 'Backend & Data Engineer',
+    status: 'Production Pattern',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/Finance-Service',
     demoUrl: null,
     description:
       'Strict double-entry accounting ledger built on ACID transactions, idempotent webhook processing, and immutable audit trails.',
+    problem:
+      'Mutable balance columns silently drift under retries, concurrent transfers, and partial failures — making financial reconciliation unreliable.',
+    solution:
+      'Modeled every movement as paired debit/credit ledger entries committed atomically via PostgreSQL ACID transactions, guarded by idempotency keys and append-only audit snapshots.',
     architecture: 'Double-Entry Accounting • ACID Transactions • Prisma ORM',
+    flow: ['Idempotent Key', 'Debit Entry', 'Credit Entry', 'Audit Commit'],
+    deliverables: ['Double-entry journal posting engine', 'Idempotent payment webhook consumer', 'Prisma-managed PostgreSQL schema', 'Immutable historical balance snapshots'],
+    outcomes: ['Zero-drift accounting invariant (debits always equal credits)', 'Safe webhook retries with duplicate-charge prevention', 'Full auditability for every historical balance change'],
     keyFeatures: [
       'Strict double-entry ledger architecture ensuring zero discrepancy in transaction balances.',
       'Idempotent payment webhook consumers preventing duplicate charges.',
@@ -333,7 +383,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'PostgreSQL', 'Prisma', 'REST API', 'Data Integrity'],
     accent: '#f59e0b',
-    gradient: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)',
+    gradient: 'linear-gradient(135deg, #b45309 0%, #be123c 100%)',
     metrics: ['Double-Entry', 'Idempotent']
   },
   {
@@ -344,11 +394,21 @@ export const projects = [
     shortTitle: 'Finance Pro UI',
     tag: 'Analytics & Financial Telemetry',
     badge: 'Dashboard',
+    role: 'Frontend Engineer & Designer',
+    status: 'Shipped UI',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/Finance-pro-dashboard',
     demoUrl: null,
     description:
       'Responsive financial telemetry console with live forecasting curves, burn-rate analytics, filtering, CSV export, and adaptive themes.',
+    problem:
+      'Dense financial spreadsheets bury cash-flow trends, while slow chart re-renders cause distracting layout shifts during live filtering.',
+    solution:
+      'Built a modular React + Vite SPA using Chart.js canvases with reserved geometry to eliminate CLS, instant client-side filtering/sorting, CSV exports, and adaptive dark/light styling.',
     architecture: 'Reactive SPA • Chart.js Canvas • Modular State Store',
+    flow: ['Financial API', 'State Filter', 'Chart Canvas', 'CSV Export'],
+    deliverables: ['Burn-rate & revenue forecast charts', 'Faceted transaction table & sorting', 'One-click CSV export pipeline', 'Adaptive dark/light UI system'],
+    outcomes: ['Zero cumulative layout shift during async fetches', 'Fast slice-and-dice exploration across transaction periods', 'Clean executive-ready data hierarchy on desktop & mobile'],
     keyFeatures: [
       'Interactive financial forecasting, burn rate charts, and revenue projections.',
       'Real-time transaction filtering, sorting, and CSV export capabilities.',
@@ -356,7 +416,7 @@ export const projects = [
     ],
     tech: ['React.js', 'Chart.js', 'Tailwind CSS', 'Vite', 'Financial APIs'],
     accent: '#0ea5e9',
-    gradient: 'linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%)',
+    gradient: 'linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%)',
     metrics: ['Zero CLS', 'Live Charts']
   },
   {
@@ -367,11 +427,21 @@ export const projects = [
     shortTitle: 'Comm-Service',
     tag: 'Event-Driven Messaging & Queues',
     badge: 'Cloud Services',
+    role: 'Backend Engineer',
+    status: 'Production Pattern',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/Communication-Service',
     demoUrl: null,
     description:
       'Multi-channel notification hub combining WebSocket connection pools, email/push dispatch, and exponential-backoff worker queues.',
+    problem:
+      'Sending emails and push alerts synchronously inside API handlers causes slow response times and drops critical notifications during transient provider outages.',
+    solution:
+      'Decoupled event producers from delivery via background worker queues with exponential-backoff retries, template-based email dispatch, and heartbeat-managed WebSocket pools.',
     architecture: 'Event-Driven Message Bus • WebSocket Hub • Background Workers',
+    flow: ['Domain Event', 'Task Queue', 'Retry Worker', 'Multi-Channel'],
+    deliverables: ['HTML email & push dispatch adapters', 'Exponential-backoff retry worker', 'Heartbeat WebSocket connection pool', 'Notification template manager'],
+    outcomes: ['Non-blocking API latencies by moving delivery async', 'Graceful recovery across transient SMTP/network blips', 'Consistent multi-channel delivery from one event contract'],
     keyFeatures: [
       'Multi-channel notification engine (HTML email, push alerts, in-app notifications).',
       'Asynchronous task worker handling retries with exponential backoff.',
@@ -379,7 +449,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'WebSockets', 'Nodemailer', 'Redis/Queues', 'REST API'],
     accent: '#a855f7',
-    gradient: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)',
+    gradient: 'linear-gradient(135deg, #7e22ce 0%, #be185d 100%)',
     metrics: ['Retry Queue', 'WS Pool']
   },
   {
@@ -390,11 +460,21 @@ export const projects = [
     shortTitle: 'Data-Extractor',
     tag: 'Automated Ingestion & ETL Pipeline',
     badge: 'Data Platform',
+    role: 'Data & Python Engineer',
+    status: 'Core Pipeline',
+    year: '2025',
     repoUrl: 'https://github.com/Kranthii13/data-extraction-service',
     demoUrl: null,
     description:
       'High-throughput ETL service parsing unstructured documents into Pydantic-validated relational records for downstream analytics.',
+    problem:
+      'Raw PDFs, reports, and semi-structured files require tedious manual cleanup and frequently introduce malformed rows into analytics warehouses.',
+    solution:
+      'Built a FastAPI + Pandas extraction engine combining deterministic regex rules with NLP parsers, enforcing strict Pydantic schemas before batch loading into PostgreSQL.',
     architecture: 'High-Throughput ETL • Regex & NLP Parsers • Pandas Processing',
+    flow: ['Raw Docs', 'NLP / Regex', 'Pydantic Gate', 'PostgreSQL'],
+    deliverables: ['Unstructured document ingestion API', 'Table & key-value NLP extractors', 'Pydantic schema validation gate', 'Batch PostgreSQL loader'],
+    outcomes: ['Eliminated manual re-keying of structured table entities', 'Rejected malformed payloads early before warehouse ingest', 'Reusable batch pipeline supporting cloud object stores'],
     keyFeatures: [
       'Automated extraction of structured tables and key-value entities from raw unstructured docs.',
       'High-speed batch processing pipeline with validation against strict Pydantic schemas.',
@@ -402,7 +482,7 @@ export const projects = [
     ],
     tech: ['Python', 'FastAPI', 'Pandas', 'NLP', 'ETL Pipelines'],
     accent: '#06b6d4',
-    gradient: 'linear-gradient(135deg, #06b6d4 0%, #10b981 100%)',
+    gradient: 'linear-gradient(135deg, #0e7490 0%, #047857 100%)',
     metrics: ['NLP Parser', 'Pydantic']
   }
 ]

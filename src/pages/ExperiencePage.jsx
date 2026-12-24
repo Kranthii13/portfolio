@@ -2,9 +2,9 @@ import { useState } from 'react'
 import {
   GlidingTabs,
   MagneticButton,
-  TextDecode,
   VelocityTilt
 } from '../components/MotionPrimitives'
+import { ConnectedProgress } from '../components/InteractionKit'
 import { experiences, keyImpactMetrics } from '../data/portfolioData'
 
 export function ExperiencePage({ navigate }) {
@@ -20,11 +20,9 @@ export function ExperiencePage({ navigate }) {
   return (
     <div className="page-enter">
       <section className="page-hero-band">
-        <span className="eyebrow">
-          <TextDecode text="EXPERIENCE / 2024 — PRESENT" speed={22} />
-        </span>
+        <span className="eyebrow">EXPERIENCE / 2024 — PRESENT</span>
         <h1 className="page-title-rich">
-          Scaling <span className="aurora-text"><TextDecode text="AI platforms" speed={28} delay={120} /></span> in production.
+          Scaling <span className="aurora-text">AI platforms</span> in production.
         </h1>
         <p className="page-subtitle-rich">
           End-to-end engineering across distributed Trino + Iceberg lakehouses, RAG pipelines, HIPAA-ready telehealth systems, and live telemetry dashboards.
@@ -32,7 +30,7 @@ export function ExperiencePage({ navigate }) {
       </section>
 
       <section className="band band-tight-top">
-        <VelocityTilt className="exp-shell-rich" accent={current.accent} maxDeg={2.5}>
+        <div className="spotlight-card exp-shell-rich" style={{ '--card-accent': current.accent }}>
           <div className="exp-shell-head">
             <div>
               <div className="exp-role-row">
@@ -66,15 +64,12 @@ export function ExperiencePage({ navigate }) {
               </div>
             </div>
 
-            <div className="exp-flow-strip">
-              {current.flow.map((step, i) => (
-                <div key={step} className="flow-step-wrap">
-                  <span className="flow-node">{step}</span>
-                  {i < current.flow.length - 1 && (
-                    <i className="fa-solid fa-arrow-right flow-arrow" style={{ color: current.accent }} />
-                  )}
-                </div>
-              ))}
+            <div className="exp-flow-strip" style={{ justifyContent: 'center', padding: '18px 20px' }}>
+              <ConnectedProgress
+                steps={current.flow.map((step) => ({ id: step, label: step }))}
+                activeIndex={current.flow.length - 1}
+                ariaLabel={`${current.project} pipeline flow`}
+              />
             </div>
 
             <ul className="exp-points-rich">
@@ -86,7 +81,7 @@ export function ExperiencePage({ navigate }) {
               ))}
             </ul>
           </div>
-        </VelocityTilt>
+        </div>
 
         <div className="bento-metrics-full" style={{ marginTop: 24 }}>
           {keyImpactMetrics.map((m) => (

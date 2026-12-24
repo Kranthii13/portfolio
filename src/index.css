@@ -40,6 +40,6 @@ html {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.28);
+  background: var(--selection-bg, rgba(212, 175, 99, 0.28));
   color: inherit;
 }

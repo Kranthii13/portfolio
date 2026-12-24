@@ -5,293 +5,305 @@ import {
   ToggleSquash,
   VelocityTilt
 } from './MotionPrimitives'
-import { ProjectVisual } from './ProjectVisual'
+import { ThemePicker } from './ThemePicker'
+import {
+  BeforeAfterHero,
+  GravityHeadline,
+  MagneticType,
+  SplitFlapText
+} from './wow/WowEffectsA'
+import { ParticlePortrait } from './wow/WowEffectsB'
+import './wow/WowEffects.css'
 
-// Swap these URLs anytime to point directly to your live deployed sites.
+// Replace with your live deployed URLs anytime
 const LIFEFLOW_URL = 'https://github.com/Kranthii13/LifeFlow-FE'
-const FINANCE_URL = 'https://github.com/Kranthii13/Finance-pro-dashboard'
 
 const PORTAL_DESTINATIONS = [
   {
     id: 'portfolio',
     key: '1',
-    kicker: 'About Me • Full Site',
-    title: 'Explore My Portfolio',
-    subtitle: 'Full Stack & AI Systems Engineer',
-    desc: 'RAG pipelines, Trino + Iceberg lakehouses, GrowthAxl experience, skills, credentials & contact.',
+    tag: 'About Me',
+    title: 'Portfolio',
+    desc: 'Experience at GrowthAxl, RAG pipelines, lakehouse systems, skills & contact.',
     cta: 'Enter Portfolio',
     icon: 'fa-solid fa-compass',
-    accent: '#3b82f6',
-    gradient: 'linear-gradient(135deg, #2563eb 0%, #6366f1 100%)',
-    visual: 'neural',
-    badge: 'Recommended'
+    accent: '#3b82f6'
   },
   {
     id: 'lifeflow',
     key: '2',
-    kicker: 'Separate Platform • External',
+    tag: 'GitHub Repository',
     title: 'LifeFlow',
-    subtitle: 'Emergency Blood & Medical Dispatch',
-    desc: 'Real-time donor proximity mapping, WebSocket dispatch alerts & hospital blood bank telemetry.',
-    cta: 'Open LifeFlow',
+    desc: 'Emergency blood & medical dispatch platform with real-time donor alerts.',
+    cta: 'View Source',
     icon: 'fa-solid fa-heart-pulse',
     accent: '#f43f5e',
-    gradient: 'linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)',
-    visual: 'dispatch',
-    badge: 'External Site',
     externalUrl: LIFEFLOW_URL
   },
   {
     id: 'domain',
     key: '3',
-    kicker: 'Hidden Experience • Playable',
-    title: 'Domain Expansion',
-    subtitle: 'Explorable Multiverse World',
-    desc: 'Break out of the portfolio UI completely into a real-time interactive anime realm & combat world.',
-    cta: 'Expand Domain',
+    tag: 'Interactive Gallery',
+    title: 'Domain World',
+    desc: 'Cinematic multiverse showcase — One Piece, JJK, Naruto & Solo Leveling.',
+    cta: 'Enter Gallery',
     icon: 'fa-solid fa-infinity',
-    accent: '#a855f7',
-    gradient: 'linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)',
-    visual: 'queue',
-    badge: 'Interactive'
+    accent: '#a855f7'
   },
   {
     id: 'systems',
     key: '4',
-    kicker: 'Live Index • 8 Repositories',
-    title: 'Systems & Finance Pro',
-    subtitle: 'Draggable Architecture Board',
-    desc: 'Jump straight into the interactive systems board — AI-Service, API Gateway, Ledger & Finance UI.',
-    cta: 'Browse Systems',
+    tag: '8 Repositories',
+    title: 'Projects',
+    desc: 'Browse AI-Service, API Gateway, Ledger & Finance Pro case studies.',
+    cta: 'Browse Projects',
     icon: 'fa-solid fa-cubes',
-    accent: '#06b6d4',
-    gradient: 'linear-gradient(135deg, #0891b2 0%, #3b82f6 100%)',
-    visual: 'chart',
-    badge: '8 Systems',
-    secondaryUrl: FINANCE_URL,
-    secondaryLabel: 'Finance Pro ↗'
+    accent: '#06b6d4'
   }
 ]
 
-function useLiveClock() {
-  const [time, setTime] = useState('')
-  useEffect(() => {
-    const update = () => {
-      try {
-        setTime(
-          new Intl.DateTimeFormat('en-IN', {
-            timeZone: 'Asia/Kolkata',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
-          }).format(new Date())
-        )
-      } catch {
-        setTime(new Date().toLocaleTimeString())
-      }
-    }
-    update()
-    const id = setInterval(update, 1000)
-    return () => clearInterval(id)
-  }, [])
-  return time
-}
+const STACK_LAYERS = [
+  { name: 'UI & Motion Layer', tech: 'React 18 • Canvas • Physics', color: '#38bdf8' },
+  { name: 'API Gateway', tech: 'Node.js • JWT • Rate Limiter', color: '#818cf8' },
+  { name: 'AI & RAG Engine', tech: 'FastAPI • LangChain • Vectors', color: '#a855f7' },
+  { name: 'Query Engine', tech: 'Trino • Apache Iceberg', color: '#10b981' }
+]
 
 export function WelcomePortal({
   isDark,
+  theme,
+  onSelectTheme,
   onToggleThemeWipe,
-  onChoose,
-  onOpenPalette
+  onChoose
 }) {
-  const [hoveredAccent, setHoveredAccent] = useState('#3b82f6')
-  const [hoveredId, setHoveredId] = useState(null)
   const [exiting, setExiting] = useState(false)
   const [warpLabel, setWarpLabel] = useState('')
-  const clock = useLiveClock()
+  const [exploded, setExploded] = useState(true)
+  const [showLab, setShowLab] = useState(false)
 
-  const triggerDestination = (dest) => {
-    if (exiting) return
+  const go = (destOrId) => {
+    const dest =
+      typeof destOrId === 'string'
+        ? PORTAL_DESTINATIONS.find((d) => d.id === destOrId) || PORTAL_DESTINATIONS[0]
+        : destOrId
+    if (exiting || !dest) return
     if (dest.externalUrl) {
       window.open(dest.externalUrl, '_blank', 'noopener,noreferrer')
       return
     }
     setWarpLabel(dest.title)
-    setHoveredAccent(dest.accent)
     setExiting(true)
-    setTimeout(() => {
-      onChoose(dest.id)
-    }, 420)
+    setTimeout(() => onChoose(dest.id), 340)
   }
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const tag = e.target?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return
       const match = PORTAL_DESTINATIONS.find((d) => d.key === e.key)
-      if (match) {
-        triggerDestination(match)
-      } else if (e.key === 'Enter') {
-        triggerDestination(PORTAL_DESTINATIONS[0])
-      }
+      if (match) go(match)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
   return (
-    <div
-      className={`welcome-portal ${exiting ? 'is-exiting' : ''}`}
-      style={{ '--portal-tint': hoveredAccent }}
-    >
-      {/* Dynamic Hover-Reactive Aura */}
-      <div className="portal-aura-shift" aria-hidden="true" />
-      <div className="portal-ring-bg" aria-hidden="true" />
-
-      {/* Top HUD */}
-      <header className="portal-hud">
-        <div className="portal-hud-left">
+    <div className={`gw-root ${exiting ? 'is-exiting' : ''}`}>
+      {/* Clean Minimal Top Bar */}
+      <header className="gw-topbar">
+        <div className="gw-brand">
           <span className="brand-monogram">KB</span>
-          <div className="portal-hud-meta">
-            <span className="portal-hud-name">KRANTHI BACHALI</span>
-            <span className="portal-hud-sub">
-              <span className="pulse-live" /> HYDERABAD • {clock} IST
-            </span>
-          </div>
+          <span className="gw-brand-text">Kranthi Bachali</span>
         </div>
 
-        <div className="portal-hud-right">
-          <button
-            type="button"
-            className="util-cmd-btn"
-            onClick={onOpenPalette}
-            title="Command Palette (⌘K)"
-          >
-            <i className="fa-solid fa-magnifying-glass"></i>
-            <kbd>⌘K</kbd>
-          </button>
-
+        <div className="gw-actions">
+          <ThemePicker theme={theme} onSelect={onSelectTheme} />
           <ToggleSquash
             checked={isDark}
             onToggle={onToggleThemeWipe}
             ariaLabel={`Switch to ${isDark ? 'light' : 'dark'} theme`}
           />
-
           <MagneticButton
-            className="portal-skip-btn"
+            as="a"
+            href="/Kranthi_Bachali_Resume.pdf"
+            download="Kranthi_Bachali_Resume.pdf"
+            className="header-cta"
             strength={0.22}
-            onClick={() => triggerDestination(PORTAL_DESTINATIONS[0])}
           >
-            <span>Skip</span>
-            <i className="fa-solid fa-arrow-right"></i>
+            <i className="fa-solid fa-file-arrow-down"></i>
+            <span>Resume</span>
           </MagneticButton>
         </div>
       </header>
 
-      {/* Main Center Stage */}
-      <main className="portal-stage">
-        <div className="portal-hero-copy">
-          <div className="hero-pill-badge portal-pill">
+      {/* Main Clean Centered Welcome Stage */}
+      <main className="gw-main">
+        <section className="gw-hero">
+          <div className="gw-badge">
             <span className="status-beacon">
               <span className="beacon-ping" />
               <span className="beacon-core" />
             </span>
-            <TextDecode text="GATEWAY READY • CHOOSE YOUR DESTINATION" speed={20} delay={100} />
+            <TextDecode text="WELCOME • CHOOSE A DESTINATION" speed={22} />
           </div>
 
-          <h1 className="portal-title">
-            Where would you <span className="aurora-text"><TextDecode text="like to go?" speed={32} delay={180} /></span>
+          <h1 className="gw-title">
+            Where would you like to go?
           </h1>
 
-          <p className="portal-subtitle">
-            Step into my engineering portfolio, launch <strong>LifeFlow</strong>, explore the interactive <strong>Domain World</strong>, or jump straight to shipped systems.
-          </p>
-        </div>
+          <div className="gw-flap-row" aria-label="Destination cycling board">
+            <SplitFlapText
+              words={['PORTFOLIO', 'LIFEFLOW', 'DOMAIN', 'PROJECTS']}
+              length={9}
+              intervalMs={2400}
+            />
+          </div>
 
-        {/* 4 Interactive Portal Cards */}
-        <div className="portal-grid">
-          {PORTAL_DESTINATIONS.map((dest, idx) => (
+          <p className="gw-subtitle">
+            Pick a card below (or press keys <kbd>1</kbd>–<kbd>4</kbd>) to jump straight in.
+          </p>
+        </section>
+
+        {/* 4 Equal, Properly Aligned Portal Cards */}
+        <section className="gw-grid" aria-label="Destinations">
+          {PORTAL_DESTINATIONS.map((dest) => (
             <VelocityTilt
               key={dest.id}
               accent={dest.accent}
-              maxDeg={6.5}
-              className={`portal-card ${hoveredId === dest.id ? 'is-focused' : ''} ${hoveredId && hoveredId !== dest.id ? 'is-receded' : ''}`}
-              style={{ animationDelay: `${idx * 80}ms` }}
-              onMouseEnter={() => {
-                setHoveredAccent(dest.accent)
-                setHoveredId(dest.id)
-              }}
-              onMouseLeave={() => setHoveredId(null)}
-              onClick={() => triggerDestination(dest)}
+              maxDeg={5.5}
+              className="gw-card"
+              onClick={() => go(dest)}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  triggerDestination(dest)
+                  go(dest)
                 }
               }}
             >
-              <div className="portal-card-visual" style={{ background: dest.gradient }}>
-                <div className="project-banner-noise" aria-hidden="true" />
-                <ProjectVisual type={dest.visual} />
-                <div className="portal-vis-top">
-                  <span className="portal-key-chip">[{dest.key}]</span>
-                  <span className="banner-badge">{dest.badge}</span>
-                </div>
+              <div className="gw-card-top">
+                <span
+                  className="gw-icon"
+                  style={{ color: dest.accent, background: `${dest.accent}1f` }}
+                >
+                  <i className={dest.icon}></i>
+                </span>
+                <span className="gw-key">{dest.key}</span>
               </div>
 
-              <div className="portal-card-body">
-                <span className="portal-kicker" style={{ color: dest.accent }}>
-                  <i className={dest.icon}></i> {dest.kicker}
-                </span>
-                <h2 className="portal-card-title">{dest.title}</h2>
-                <p className="portal-card-sub">{dest.subtitle}</p>
-                <p className="portal-card-desc">{dest.desc}</p>
+              <span className="gw-card-tag" style={{ color: dest.accent }}>
+                {dest.tag}
+              </span>
+              <h2 className="gw-card-title">{dest.title}</h2>
+              <p className="gw-card-desc">{dest.desc}</p>
 
-                <div className="portal-card-foot">
-                  <span className="portal-go-label" style={{ color: dest.accent }}>
-                    <span>{dest.cta}</span>
-                    <i className={dest.externalUrl ? 'fa-solid fa-arrow-up-right-from-square' : 'fa-solid fa-arrow-right'}></i>
-                  </span>
-
-                  {dest.secondaryUrl && (
-                    <a
-                      href={dest.secondaryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="portal-secondary-link"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {dest.secondaryLabel}
-                    </a>
-                  )}
-                </div>
+              <div className="gw-card-foot" style={{ color: dest.accent }}>
+                <span>{dest.cta}</span>
+                <i className={dest.externalUrl ? 'fa-solid fa-arrow-up-right-from-square' : 'fa-solid fa-arrow-right'}></i>
               </div>
             </VelocityTilt>
           ))}
-        </div>
+        </section>
+
+        {/* Clean Toggleable Interactive Playground */}
+        <section className="gw-lab-toggle-wrap">
+          <button
+            type="button"
+            className="btn-glass gw-lab-toggle"
+            onClick={() => setShowLab((s) => !s)}
+          >
+            <i className={showLab ? 'fa-solid fa-chevron-up' : 'fa-solid fa-wand-magic-sparkles'}></i>
+            <span>{showLab ? 'Hide Interactive Lab' : 'Try Interactive Effects Lab'}</span>
+          </button>
+        </section>
+
+        {showLab && (
+          <section className="gw-lab-section">
+            <div className="gw-lab-header">
+              <h2>Interactive UI Lab</h2>
+              <p>Play with magnetic type, 3D particles, exploded layers, gravity physics &amp; before/after wipe.</p>
+            </div>
+
+            <div className="gw-lab-grid">
+              {/* Particle Portrait */}
+              <div className="gw-lab-card">
+                <ParticlePortrait />
+              </div>
+
+              {/* Exploded Stack */}
+              <div className="gw-lab-card gw-exploded-card">
+                <div className="gw-lab-card-head">
+                  <div>
+                    <span className="wow-tag">EXPLODED VIEW</span>
+                    <h3>System Architecture Layers</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="mini-pill-btn"
+                    onClick={() => setExploded((v) => !v)}
+                  >
+                    {exploded ? 'Snap Together' : 'Explode'}
+                  </button>
+                </div>
+                <div className="gw-stack-stage">
+                  {STACK_LAYERS.map((layer, idx) => {
+                    const mid = idx - (STACK_LAYERS.length - 1) / 2
+                    const yShift = exploded ? mid * 58 : mid * 8
+                    return (
+                      <div
+                        key={layer.name}
+                        className="gw-stack-layer"
+                        style={{
+                          '--layer-c': layer.color,
+                          transform: `translate3d(0, ${yShift}px, 0) scale(${exploded ? 1 : 0.96 + idx * 0.01})`
+                        }}
+                      >
+                        <span className="gsl-num">0{idx + 1}</span>
+                        <span className="gsl-name">{layer.name}</span>
+                        <span className="gsl-tech">{layer.tech}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Magnetic Type */}
+              <div className="gw-lab-card gw-magnetic-card">
+                <span className="wow-tag">MAGNETIC TYPE</span>
+                <p className="gw-lab-note">Move your cursor over the letters — they push away and spring back.</p>
+                <div className="gw-magnetic-display">
+                  <MagneticType text="KRANTHI" radius={110} strength={26} />
+                </div>
+              </div>
+
+              {/* Gravity Headline */}
+              <div className="gw-lab-card gw-grav-card">
+                <GravityHeadline />
+              </div>
+            </div>
+
+            {/* Clean Before / After Hero Card */}
+            <div className="gw-ba-card">
+              <div className="gw-lab-card-head">
+                <div>
+                  <span className="wow-tag">BEFORE / AFTER + SPOTLIGHT</span>
+                  <h3>Drag the divider or shine the flashlight across the canvas</h3>
+                </div>
+              </div>
+              <div className="gw-ba-frame">
+                <BeforeAfterHero onQuickEnter={go} />
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
-      {/* Bottom Hint Bar */}
-      <footer className="portal-footer">
-        <div className="portal-hints">
-          <span><kbd>1</kbd> Portfolio</span>
-          <span><kbd>2</kbd> LifeFlow</span>
-          <span><kbd>3</kbd> Domain</span>
-          <span><kbd>4</kbd> Systems</span>
-          <span><kbd>⌘K</kbd> Palette</span>
-        </div>
-        <span className="mono-dim">Hover cards for velocity tilt • Toggle switch for radial wipe</span>
-      </footer>
-
-      {/* Warp Exit Overlay */}
       {exiting && (
         <div className="portal-warp-flash" aria-hidden="true">
           <div className="warp-badge">
             <span className="pulse-live" />
-            <span>Entering {warpLabel}…</span>
+            <span>Opening {warpLabel}…</span>
           </div>
         </div>
       )}

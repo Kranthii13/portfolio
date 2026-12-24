@@ -55,11 +55,9 @@ export function CapabilitiesPage({ navigate }) {
   return (
     <div className="page-enter">
       <section className="page-hero-band">
-        <span className="eyebrow">
-          <TextDecode text="CAPABILITIES & CREDENTIALS" speed={22} />
-        </span>
+        <span className="eyebrow">CAPABILITIES &amp; CREDENTIALS</span>
         <h1 className="page-title-rich">
-          Full-spectrum <span className="aurora-text"><TextDecode text="engineering" speed={28} delay={120} /></span> craft.
+          Full-spectrum <span className="aurora-text">engineering</span> craft.
         </h1>
         <p className="page-subtitle-rich">
           From distributed data engines and autonomous LLM agents to tactile, high-FPS front-end architectures.

@@ -69,7 +69,7 @@ export function TextDecode({
  * triggerThemeWipe — executes an origin-anchored circular dark/light mode wipe
  * using the View Transitions API with a smooth fallback.
  */
-export function triggerThemeWipe(originEl, nextIsDark, setIsDark) {
+export function triggerThemeWipe(originEl, nextIsDark, setIsDark, options = {}) {
   const rect = originEl?.getBoundingClientRect()
   const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 60
   const y = rect ? rect.top + rect.height / 2 : 36
@@ -79,8 +79,12 @@ export function triggerThemeWipe(originEl, nextIsDark, setIsDark) {
   )
 
   const applyTheme = () => {
+    if (options.nextTheme) {
+      document.documentElement.setAttribute('data-theme', options.nextTheme)
+    }
     document.documentElement.classList.toggle('dark', nextIsDark)
     setIsDark(nextIsDark)
+    options.onApply?.()
   }
 
   if (
@@ -100,7 +104,7 @@ export function triggerThemeWipe(originEl, nextIsDark, setIsDark) {
           ]
         },
         {
-          duration: 620,
+          duration: 580,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)'
         }
@@ -114,7 +118,7 @@ export function triggerThemeWipe(originEl, nextIsDark, setIsDark) {
   wipe.className = 'theme-wipe-fallback'
   wipe.style.setProperty('--wipe-x', `${x}px`)
   wipe.style.setProperty('--wipe-y', `${y}px`)
-  wipe.style.background = nextIsDark ? '#060811' : '#f4f6fb'
+  wipe.style.background = options.wipeColor || (nextIsDark ? '#0b0b0c' : '#f4f6fa')
   document.body.appendChild(wipe)
   requestAnimationFrame(() => {
     wipe.style.clipPath = `circle(${endRadius}px at ${x}px ${y}px)`

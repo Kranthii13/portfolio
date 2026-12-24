@@ -23,6 +23,7 @@ export function CommandPalette({
       { id: 'r-exp', group: 'Pages', icon: 'fa-solid fa-briefcase', label: 'Experience', action: () => navigate('/experience') },
       { id: 'r-cap', group: 'Pages', icon: 'fa-solid fa-layer-group', label: 'Capabilities & Credentials', action: () => navigate('/capabilities') },
       { id: 'r-contact', group: 'Pages', icon: 'fa-solid fa-paper-plane', label: 'Contact', action: () => navigate('/contact') },
+      { id: 'act-resume', group: 'Actions', icon: 'fa-solid fa-file-arrow-down', label: 'Download Resume (PDF)', action: () => { const a = document.createElement('a'); a.href = '/Kranthi_Bachali_Resume.pdf'; a.download = 'Kranthi_Bachali_Resume.pdf'; document.body.appendChild(a); a.click(); a.remove() } },
       { id: 'act-theme', group: 'Actions', icon: isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon', label: `Switch to ${isDark ? 'Light' : 'Dark'} Theme`, action: onToggleTheme },
       { id: 'act-email', group: 'Actions', icon: 'fa-regular fa-copy', label: 'Copy Email Address', action: onCopyEmail },
       { id: 'act-domain', group: 'Actions', icon: 'fa-solid fa-infinity', label: 'Enter Domain Expansion World', action: onEnterDomain },

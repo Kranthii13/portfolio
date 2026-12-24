@@ -22,7 +22,7 @@ const CONSOLE_TABS = [
     accent: '#3b82f6',
     endpoint: 'POST /v1/agents/query',
     latency: '142 ms',
-    status: 'Verified • 0 Hallucinations',
+    status: 'Sample • Grounded Citations',
     nodes: [
       { title: 'User NLQ', sub: 'Stream Input', icon: 'fa-solid fa-comment-dots' },
       { title: 'Vector Index', sub: 'Cosine Top-K', icon: 'fa-solid fa-circle-nodes' },
@@ -120,13 +120,13 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
                 <span className="beacon-ping" />
                 <span className="beacon-core" />
               </span>
-              <TextDecode text="SOFTWARE ENGINEER I • GROWTHAXL" speed={22} delay={120} />
+              <span>SOFTWARE ENGINEER I • GROWTHAXL</span>
             </div>
 
             <h1 className="hero-headline-rich">
               Kranthi Bachali
               <span className="hero-subline">
-                Crafting <span className="aurora-text"><TextDecode text="intelligent systems" speed={30} delay={200} /></span> &amp; fluid interfaces.
+                Crafting <span className="aurora-text">intelligent systems</span> &amp; fluid interfaces.
               </span>
             </h1>
 
@@ -230,7 +230,7 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
                   <div className="code-box-head">
                     <span className="code-dot-row">
                       <span style={{ background: currentTab.accent }} />
-                      <span>Telemetry Trace</span>
+                      <span>Sample Architecture Trace</span>
                     </span>
                     <span className="code-status-ok">{currentTab.status}</span>
                   </div>
@@ -263,7 +263,7 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
         <div className="band-header-row">
           <div>
             <span className="eyebrow">
-              <TextDecode text="01 / SELECTED SYSTEMS" speed={22} />
+              01 / SELECTED SYSTEMS
             </span>
             <h2 className="band-title-rich">Featured Architecture</h2>
             <p className="band-sub-hint">
