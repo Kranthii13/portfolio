@@ -20,7 +20,7 @@ export function InteractiveBackground({ isDark, theme = 'midnight' }) {
     let lastDraw = 0
     let width = window.innerWidth
     let height = window.innerHeight
-    const [rgb1, rgb2] = THEME_RGB[theme] || THEME_RGB.gold
+    const [rgb1, rgb2] = THEME_RGB[theme] || THEME_RGB.midnight
 
     const resize = () => {
       width = window.innerWidth

@@ -957,6 +957,61 @@
   gap: 18px;
 }
 
+.pcs-body-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pcs-edge-hint {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.85;
+  padding: 2px 0;
+  pointer-events: none;
+  animation: fadeIn 0.16s ease;
+}
+
+.pcs-edge-hint.is-top { margin-bottom: -10px; }
+.pcs-edge-hint.is-bottom { margin-top: -10px; }
+
+/* Core vs Integrated Skills separation */
+.skill-group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.skill-group-label.is-integrated {
+  color: var(--text-muted);
+}
+
+.skill-chip.is-core {
+  background: color-mix(in srgb, var(--chip-accent) 11%, var(--bg-subtle));
+  border-color: color-mix(in srgb, var(--chip-accent) 30%, var(--border-subtle));
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.skill-chip.is-integrated {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
 .pcs-banner {
   position: relative;
   height: 168px;

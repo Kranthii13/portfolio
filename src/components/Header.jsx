@@ -22,7 +22,8 @@ export function Header({
   onSelectTheme,
   onToggleThemeWipe,
   onEnterDomain,
-  onOpenPortal
+  onOpenPortal,
+  onOpenPalette
 }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -74,8 +75,20 @@ export function Header({
             />
           </div>
 
-          {/* Right: Separated Color Palette Picker + Dark/Light Mode Toggle + Resume CTA */}
+          {/* Right: Global Search + Color Palette + Dark/Light Mode + Resume CTA */}
           <div className="header-utils">
+            <button
+              type="button"
+              className="util-cmd-btn"
+              onClick={onOpenPalette}
+              title="Global Search (Ctrl+K / ⌘K)"
+              aria-label="Open global search"
+            >
+              <i className="fa-solid fa-magnifying-glass"></i>
+              <span className="cmd-btn-label">Search</span>
+              <kbd>⌘K</kbd>
+            </button>
+
             <ThemePicker theme={theme} onSelect={onSelectTheme} />
 
             <ToggleSquash
@@ -114,6 +127,17 @@ export function Header({
                 role="menu"
                 aria-hidden={!mobileOpen}
               >
+                <button
+                  type="button"
+                  className="mobile-sheet-link"
+                  onClick={() => {
+                    onOpenPalette?.()
+                    setMobileOpen(false)
+                  }}
+                >
+                  <span>Global Search</span>
+                  <i className="fa-solid fa-magnifying-glass"></i>
+                </button>
                 <button
                   type="button"
                   className="mobile-sheet-link"

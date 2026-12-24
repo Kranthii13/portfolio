@@ -35,7 +35,7 @@ export function ParticlePortrait() {
       octx.stroke()
 
       octx.fillStyle = '#fff'
-      octx.font = '800 108px "Space Grotesk", sans-serif'
+      octx.font = '800 108px "Inter", sans-serif'
       octx.textAlign = 'center'
       octx.textBaseline = 'middle'
       octx.fillText('KB', ow / 2, oh / 2 + 4)

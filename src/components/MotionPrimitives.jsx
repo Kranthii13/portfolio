@@ -118,7 +118,7 @@ export function triggerThemeWipe(originEl, nextIsDark, setIsDark, options = {}) 
   wipe.className = 'theme-wipe-fallback'
   wipe.style.setProperty('--wipe-x', `${x}px`)
   wipe.style.setProperty('--wipe-y', `${y}px`)
-  wipe.style.background = options.wipeColor || (nextIsDark ? '#0b0b0c' : '#f4f6fa')
+  wipe.style.background = options.wipeColor || (nextIsDark ? '#060811' : '#f4f6fa')
   document.body.appendChild(wipe)
   requestAnimationFrame(() => {
     wipe.style.clipPath = `circle(${endRadius}px at ${x}px ${y}px)`

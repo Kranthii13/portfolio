@@ -80,71 +80,107 @@ export const keyImpactMetrics = [
 export const skillCategories = [
   {
     id: 'ai',
-    title: 'AI Systems & Data Infrastructure',
-    subtitle: 'Retrieval, agentic workflows & petabyte-scale query engines',
+    title: 'AI Engineering',
+    subtitle: 'RAG, agents, semantic retrieval, and streaming LLM systems',
     icon: 'fa-solid fa-brain',
     accent: '#3b82f6',
-    skills: [
+    core: [
       'RAG Architectures',
       'LangChain Agents',
-      'Vector Search & Embeddings',
+      'Vector Search',
+      'Semantic Retrieval & Embeddings',
+      'Autonomous Query Planning',
+      'Streaming LLM Responses',
+      'NLP'
+    ],
+    integrated: [
       'OpenAI APIs',
-      'NLP',
-      'Trino Query Engine',
-      'Apache Iceberg',
-      'PostgreSQL',
-      'MySQL',
-      'Data Modeling'
+      'Token Budgeting & Guardrails',
+      'Prompt Grounding'
     ]
   },
   {
     id: 'backend',
-    title: 'Backend & Distributed Systems',
-    subtitle: 'Async APIs, event-driven queues & fault-tolerant services',
+    title: 'Backend Engineering',
+    subtitle: 'Async APIs, transaction safety, and concurrent Python/Node services',
     icon: 'fa-solid fa-server',
     accent: '#8b5cf6',
-    skills: [
+    core: [
+      'Python',
       'FastAPI',
       'Node.js',
       'Express.js',
-      'Microservices Architecture',
-      'REST APIs',
-      'High-Concurrency Workflows',
-      'API Gateway'
+      'Async Processing',
+      'Database Transaction Management',
+      'REST APIs'
+    ],
+    integrated: [
+      'JWT & RBAC Auth',
+      'Bcrypt',
+      'Prisma ORM',
+      'Pydantic'
     ]
   },
   {
     id: 'frontend',
-    title: 'Frontend Architecture & UI Craft',
-    subtitle: 'Fluid reactive interfaces, dashboards & design systems',
+    title: 'Frontend Engineering',
+    subtitle: 'Reactive SPAs, type-safe interfaces, and accessible UI craft',
     icon: 'fa-solid fa-layer-group',
     accent: '#06b6d4',
-    skills: [
+    core: [
       'React.js',
       'Next.js',
-      'Tailwind CSS',
       'TypeScript',
       'JavaScript (ESNext)',
       'HTML5 & Modern CSS3'
+    ],
+    integrated: [
+      'Tailwind CSS',
+      'Chart.js',
+      'Canvas APIs'
     ]
   },
   {
-    id: 'cloud',
-    title: 'Languages & Cloud DevOps',
-    subtitle: 'Polyglot engineering, containers & automated delivery',
-    icon: 'fa-solid fa-terminal',
+    id: 'data',
+    title: 'Data Engineering',
+    subtitle: 'Federated lakehouse queries, ETL ingestion, and relational modeling',
+    icon: 'fa-solid fa-database',
     accent: '#10b981',
-    skills: [
-      'Python',
-      'TypeScript',
-      'JavaScript',
-      'Java',
-      'C++',
+    core: [
+      'Trino',
+      'Apache Iceberg',
+      'Pandas',
+      'ETL Pipelines',
+      'Distributed Query Federation',
+      'PostgreSQL',
+      'Data Modeling'
+    ],
+    integrated: [
+      'MySQL',
+      'Cloud Object Stores'
+    ]
+  },
+  {
+    id: 'systems',
+    title: 'System Design',
+    subtitle: 'Distributed services, real-time messaging, and reliable integration',
+    icon: 'fa-solid fa-diagram-project',
+    accent: '#f59e0b',
+    core: [
+      'Microservices',
+      'API Gateway',
+      'WebSockets',
+      'Event-Driven Architecture',
+      'Real-Time Systems',
+      'System Integration'
+    ],
+    integrated: [
       'Docker',
+      'Redis / Task Queues',
       'Git & GitHub',
       'CI/CD Pipelines',
-      'Vercel',
-      'Linux'
+      'Linux',
+      'Vercel'
     ]
   }
 ]

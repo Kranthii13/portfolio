@@ -75,28 +75,50 @@ export function CapabilitiesPage({ navigate }) {
 
       <section className="band">
         <div className="skills-full-grid" key={catFilter}>
-          {visible.map((cat) => (
-            <VelocityTilt key={cat.id} accent={cat.accent} className="skill-rich-card" maxDeg={4.5}>
-              <div className="skill-card-head">
-                <div className="skill-icon-box" style={{ color: cat.accent, background: `${cat.accent}1a`, borderColor: `${cat.accent}38` }}>
-                  <i className={cat.icon}></i>
+          {visible.map((cat) => {
+            const coreSkills = cat.core || cat.skills || []
+            const integratedSkills = cat.integrated || []
+            const total = coreSkills.length + integratedSkills.length
+            return (
+              <VelocityTilt key={cat.id} accent={cat.accent} className="skill-rich-card" maxDeg={3.5}>
+                <div className="skill-card-head">
+                  <div className="skill-icon-box" style={{ color: cat.accent, background: `${cat.accent}1a`, borderColor: `${cat.accent}38` }}>
+                    <i className={cat.icon}></i>
+                  </div>
+                  <div>
+                    <h2 className="skill-card-title">{cat.title}</h2>
+                    <p className="skill-card-sub">{cat.subtitle}</p>
+                  </div>
+                  <span className="skill-count-pill">{total}</span>
                 </div>
-                <div>
-                  <h2 className="skill-card-title">{cat.title}</h2>
-                  <p className="skill-card-sub">{cat.subtitle}</p>
+
+                <div className="skill-group-block">
+                  <span className="skill-group-label">Core / Built Independently</span>
+                  <div className="skill-pill-cloud">
+                    {coreSkills.map((s) => (
+                      <span key={s} className="skill-chip is-core" style={{ '--chip-accent': cat.accent }}>
+                        <span className="skill-chip-dot" style={{ background: cat.accent }} />
+                        {s}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <span className="skill-count-pill">{cat.skills.length}</span>
-              </div>
-              <div className="skill-pill-cloud">
-                {cat.skills.map((s) => (
-                  <span key={s} className="skill-chip" style={{ '--chip-accent': cat.accent }}>
-                    <span className="skill-chip-dot" style={{ background: cat.accent }} />
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </VelocityTilt>
-          ))}
+
+                {integratedSkills.length > 0 && (
+                  <div className="skill-group-block" style={{ marginTop: 14 }}>
+                    <span className="skill-group-label is-integrated">Integrated / Ecosystem</span>
+                    <div className="skill-pill-cloud">
+                      {integratedSkills.map((s) => (
+                        <span key={s} className="skill-chip is-integrated" style={{ '--chip-accent': cat.accent }}>
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </VelocityTilt>
+            )
+          })}
         </div>
       </section>
 

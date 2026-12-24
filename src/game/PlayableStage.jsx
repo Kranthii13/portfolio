@@ -318,7 +318,7 @@ export function PlayableStage({
         fl.y -= 1.4
         fl.age++
         ctx.globalAlpha = Math.max(0, 1 - fl.age / 40)
-        ctx.font = '800 22px "Space Grotesk", sans-serif'
+        ctx.font = '800 22px "Inter", sans-serif'
         ctx.fillStyle = '#ffffff'
         ctx.strokeStyle = fl.color
         ctx.lineWidth = 4

@@ -34,12 +34,16 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
   useEffect(() => {
     if (!showCompare) return
     document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    document.body.dataset.modalOpen = 'true'
     const onKey = (e) => {
       if (e.key === 'Escape') setShowCompare(false)
     }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
+      delete document.body.dataset.modalOpen
       window.removeEventListener('keydown', onKey)
     }
   }, [showCompare])

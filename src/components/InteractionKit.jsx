@@ -22,7 +22,7 @@ export function spawnParticleBurst(origin, options = {}) {
   }
 
   const rootStyles = getComputedStyle(document.documentElement)
-  const accent = options.color || rootStyles.getPropertyValue('--accent').trim() || '#d4af63'
+  const accent = options.color || rootStyles.getPropertyValue('--accent').trim() || '#60a5fa'
   const accent2 = rootStyles.getPropertyValue('--accent-3').trim() || '#f4f4f5'
   const count = options.count ?? 14
   const spread = options.spread ?? 64
@@ -59,91 +59,133 @@ export function spawnParticleBurst(origin, options = {}) {
 }
 
 /**
- * 05. Elastic overscroll — smooth rubber-band pull at top & bottom bounds
- * for both trackpad/wheel and touch gestures.
+ * Authentic iOS-style rubber-band resistance curve:
+ * linear at first, then smoothly compresses toward `limit` the harder you pull.
+ */
+export function rubberBand(offset, limit = 56) {
+  const abs = Math.abs(offset)
+  const damped = (1 - 1 / ((abs * 0.55) / limit + 1)) * limit
+  return offset < 0 ? -damped : damped
+}
+
+/**
+ * 05. Elastic overscroll — smooth, native iOS-style rubber-band pull at top &
+ * bottom bounds using progressive resistance + critically damped rAF settle (no bounce).
  */
 export function ElasticOverscroll({ children, className = '' }) {
   const wrapRef = useRef(null)
-  const pullRef = useRef(0)
-  const resetTimerRef = useRef(null)
-  const touchStartYRef = useRef(null)
-
-  const applyPull = useCallback((val, animate = false) => {
-    const el = wrapRef.current
-    if (!el) return
-    pullRef.current = val
-    if (Math.abs(val) < 0.2) {
-      el.style.transition = animate ? 'transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1)' : 'none'
-      el.style.transform = ''
-      return
-    }
-    el.style.transition = animate ? 'transform 0.55s cubic-bezier(0.22, 1.35, 0.36, 1)' : 'none'
-    const stretch = 1 + Math.min(Math.abs(val) / 1400, 0.018)
-    el.style.transform = `translate3d(0, ${val.toFixed(1)}px, 0) scaleY(${stretch.toFixed(4)})`
-    el.style.transformOrigin = val >= 0 ? 'top center' : 'bottom center'
-  }, [])
-
-  const scheduleSnapBack = useCallback(() => {
-    if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
-    resetTimerRef.current = setTimeout(() => {
-      if (Math.abs(pullRef.current) > 0.2) applyPull(0, true)
-    }, 90)
-  }, [applyPull])
 
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
 
-    const maxPull = 54
+    const el = wrapRef.current
+    if (!el) return
+
+    const LIMIT = 52
+    let target = 0
+    let current = 0
+    let touchActive = false
+    let touchStartY = null
+    let rafId = null
+    let releaseTimer = null
+
+    const isModalTarget = (t) =>
+      document.body.dataset.modalOpen === 'true' ||
+      Boolean(t?.closest?.('[role="dialog"], .pcs-backdrop, .cmd-overlay, .drawer-overlay'))
+
+    const pump = () => {
+      // Critically damped exponential settle (zero overshoot / zero jitter)
+      const k = touchActive ? 0.32 : 0.14
+      current += (target - current) * k
+
+      if (!touchActive && Math.abs(target) < 0.1 && Math.abs(current) < 0.15) {
+        current = 0
+        target = 0
+        el.style.transform = ''
+        rafId = null
+        return
+      }
+
+      const display = rubberBand(current, LIMIT)
+      el.style.transform = `translate3d(0, ${display.toFixed(2)}px, 0)`
+      rafId = requestAnimationFrame(pump)
+    }
+
+    const ensureLoop = () => {
+      if (rafId === null) rafId = requestAnimationFrame(pump)
+    }
+
+    const scheduleRelease = (ms = 120) => {
+      if (releaseTimer) clearTimeout(releaseTimer)
+      releaseTimer = setTimeout(() => {
+        target = 0
+        ensureLoop()
+      }, ms)
+    }
+
     const onWheel = (e) => {
+      if (isModalTarget(e.target)) return
       const y = window.scrollY
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       const atTop = y <= 1 && e.deltaY < 0
       const atBottom = y >= maxScroll - 1 && e.deltaY > 0
       if (!atTop && !atBottom) {
-        if (Math.abs(pullRef.current) > 0.5) applyPull(0, true)
+        target = 0
         return
       }
-      const next = pullRef.current - e.deltaY * 0.22
-      const damped = Math.max(-maxPull, Math.min(maxPull, next))
-      applyPull(damped, false)
-      scheduleSnapBack()
+      target = Math.max(-220, Math.min(220, target - e.deltaY * 0.42))
+      ensureLoop()
+      scheduleRelease(110)
     }
 
     const onTouchStart = (e) => {
-      touchStartYRef.current = e.touches[0]?.clientY ?? null
+      if (isModalTarget(e.target)) {
+        touchStartY = null
+        return
+      }
+      touchStartY = e.touches[0]?.clientY ?? null
+      touchActive = false
     }
 
     const onTouchMove = (e) => {
-      if (touchStartYRef.current === null) return
-      const currY = e.touches[0]?.clientY ?? touchStartYRef.current
-      const delta = currY - touchStartYRef.current
+      if (touchStartY === null || isModalTarget(e.target)) return
+      const currY = e.touches[0]?.clientY ?? touchStartY
+      const delta = currY - touchStartY
       const y = window.scrollY
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       const pullingTop = y <= 1 && delta > 0
       const pullingBottom = y >= maxScroll - 1 && delta < 0
       if (pullingTop || pullingBottom) {
-        const damped = Math.sign(delta) * Math.min(maxPull, Math.pow(Math.abs(delta), 0.72) * 1.4)
-        applyPull(damped, false)
+        touchActive = true
+        if (releaseTimer) clearTimeout(releaseTimer)
+        target = Math.max(-260, Math.min(260, delta))
+        ensureLoop()
       }
     }
 
     const onTouchEnd = () => {
-      touchStartYRef.current = null
-      if (Math.abs(pullRef.current) > 0.2) applyPull(0, true)
+      touchStartY = null
+      touchActive = false
+      target = 0
+      ensureLoop()
     }
 
     window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
     return () => {
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (releaseTimer) clearTimeout(releaseTimer)
+      el.style.transform = ''
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
     }
-  }, [applyPull, scheduleSnapBack])
+  }, [])
 
   return (
     <div ref={wrapRef} className={`ik-elastic-wrap ${className}`}>

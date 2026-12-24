@@ -20,18 +20,18 @@ export function ProjectVisual({ type }) {
             <animateMotion dur="3.1s" repeatCount="indefinite" path="M55,110 C110,110 120,75 180,75 C235,75 245,108 305,108" />
           </circle>
           <rect x="34" y="28" width="42" height="24" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" />
-          <text x="55" y="44" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">NLQ</text>
+          <text x="55" y="44" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">NLQ</text>
           <rect x="34" y="63" width="42" height="24" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" />
-          <text x="55" y="79" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">VEC</text>
+          <text x="55" y="79" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">VEC</text>
           <rect x="34" y="98" width="42" height="24" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" />
-          <text x="55" y="114" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">CTX</text>
+          <text x="55" y="114" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">CTX</text>
           <circle cx="180" cy="75" r="24" fill="rgba(255,255,255,0.24)" stroke="#fff" strokeWidth="1.5" />
           <circle cx="180" cy="75" r="32" fill="none" stroke="rgba(255,255,255,0.32)" className="pv-ring-expand" />
-          <text x="180" y="78" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="JetBrains Mono">RAG</text>
+          <text x="180" y="78" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="Inter, sans-serif">RAG</text>
           <rect x="282" y="30" width="46" height="24" rx="7" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" />
-          <text x="305" y="46" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">SQL</text>
+          <text x="305" y="46" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">SQL</text>
           <rect x="282" y="96" width="46" height="24" rx="7" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" />
-          <text x="305" y="112" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">LLM</text>
+          <text x="305" y="112" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">LLM</text>
         </svg>
       )
 
@@ -47,9 +47,9 @@ export function ProjectVisual({ type }) {
           <circle cx="254" cy="48" r="4.5" fill="#fff" />
           <circle cx="242" cy="114" r="4.5" fill="rgba(255,255,255,0.85)" />
           <circle cx="118" cy="112" r="4.5" fill="rgba(255,255,255,0.85)" />
-          <text x="180" y="102" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono" fontWeight="600">HOSPITAL HUB</text>
-          <text x="112" y="39" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="8" fontFamily="JetBrains Mono">O- • 1.2km</text>
-          <text x="254" y="37" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="8" fontFamily="JetBrains Mono">A+ • 0.8km</text>
+          <text x="180" y="102" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif" fontWeight="600">HOSPITAL HUB</text>
+          <text x="112" y="39" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="8" fontFamily="Inter, sans-serif">O- • 1.2km</text>
+          <text x="254" y="37" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="8" fontFamily="Inter, sans-serif">A+ • 0.8km</text>
         </svg>
       )
 
@@ -76,18 +76,18 @@ export function ProjectVisual({ type }) {
       return (
         <svg viewBox="0 0 360 150" className="pv-svg" aria-hidden="true">
           <rect x="28" y="60" width="58" height="32" rx="8" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" />
-          <text x="57" y="80" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">CLIENT</text>
+          <text x="57" y="80" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">CLIENT</text>
           <path d="M86,76 L142,76" stroke="#fff" strokeWidth="1.5" strokeDasharray="4 4" className="pv-flow-dash" />
           <rect x="142" y="42" width="76" height="68" rx="12" fill="rgba(255,255,255,0.24)" stroke="#fff" strokeWidth="1.5" />
-          <text x="180" y="72" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="JetBrains Mono">GATEWAY</text>
-          <text x="180" y="88" textAnchor="middle" fill="rgba(255,255,255,0.88)" fontSize="8" fontFamily="JetBrains Mono">JWT • RL</text>
+          <text x="180" y="72" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="Inter, sans-serif">GATEWAY</text>
+          <text x="180" y="88" textAnchor="middle" fill="rgba(255,255,255,0.88)" fontSize="8" fontFamily="Inter, sans-serif">JWT • RL</text>
           <path d="M218,62 L272,38 M218,76 L272,76 M218,90 L272,114" stroke="#fff" strokeWidth="1.4" strokeDasharray="4 4" className="pv-flow-dash" />
           <rect x="272" y="24" width="60" height="24" rx="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" />
-          <text x="302" y="40" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">AUTH</text>
+          <text x="302" y="40" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">AUTH</text>
           <rect x="272" y="64" width="60" height="24" rx="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" />
-          <text x="302" y="80" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">LEDGER</text>
+          <text x="302" y="80" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">LEDGER</text>
           <rect x="272" y="104" width="60" height="24" rx="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" />
-          <text x="302" y="120" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">AI SVC</text>
+          <text x="302" y="120" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">AI SVC</text>
         </svg>
       )
 
@@ -97,13 +97,13 @@ export function ProjectVisual({ type }) {
           <path d="M180,26 L226,44 V78 C226,108 205,126 180,136 C155,126 134,108 134,78 V44 Z" fill="rgba(255,255,255,0.2)" stroke="#fff" strokeWidth="1.6" />
           <path d="M164,80 L175,91 L198,66" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <rect x="34" y="42" width="78" height="26" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.5)" />
-          <text x="73" y="59" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">ROLE: ADMIN</text>
+          <text x="73" y="59" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">ROLE: ADMIN</text>
           <rect x="34" y="84" width="78" height="26" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.5)" />
-          <text x="73" y="101" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">BCRYPT HASH</text>
+          <text x="73" y="101" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">BCRYPT HASH</text>
           <rect x="248" y="42" width="78" height="26" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.5)" />
-          <text x="287" y="59" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">TOKEN ROT.</text>
+          <text x="287" y="59" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">TOKEN ROT.</text>
           <rect x="248" y="84" width="78" height="26" rx="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.5)" />
-          <text x="287" y="101" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">RBAC POLICY</text>
+          <text x="287" y="101" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">RBAC POLICY</text>
         </svg>
       )
 
@@ -136,11 +136,11 @@ export function ProjectVisual({ type }) {
           ))}
           <path d="M214,76 L262,48 M214,76 L262,76 M214,76 L262,104" stroke="#fff" strokeWidth="1.4" strokeDasharray="3 3" className="pv-flow-dash" />
           <rect x="262" y="34" width="66" height="24" rx="6" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.65)" />
-          <text x="295" y="50" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">EMAIL</text>
+          <text x="295" y="50" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">EMAIL</text>
           <rect x="262" y="64" width="66" height="24" rx="6" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.65)" />
-          <text x="295" y="80" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">PUSH</text>
+          <text x="295" y="80" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">PUSH</text>
           <rect x="262" y="94" width="66" height="24" rx="6" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.65)" />
-          <text x="295" y="110" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">SOCKET</text>
+          <text x="295" y="110" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">SOCKET</text>
         </svg>
       )
 
@@ -149,16 +149,16 @@ export function ProjectVisual({ type }) {
       return (
         <svg viewBox="0 0 360 150" className="pv-svg" aria-hidden="true">
           <rect x="30" y="42" width="62" height="68" rx="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" />
-          <text x="61" y="72" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="JetBrains Mono">RAW</text>
-          <text x="61" y="87" textAnchor="middle" fill="rgba(255,255,255,0.82)" fontSize="7.5" fontFamily="JetBrains Mono">PDF/DOCS</text>
+          <text x="61" y="72" textAnchor="middle" fill="#fff" fontSize="9" fontFamily="Inter, sans-serif">RAW</text>
+          <text x="61" y="87" textAnchor="middle" fill="rgba(255,255,255,0.82)" fontSize="7.5" fontFamily="Inter, sans-serif">PDF/DOCS</text>
           <path d="M92,76 L138,76" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 3" className="pv-flow-dash" />
           <rect x="138" y="46" width="84" height="60" rx="12" fill="rgba(255,255,255,0.26)" stroke="#fff" strokeWidth="1.4" />
-          <text x="180" y="72" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="JetBrains Mono">NLP + ETL</text>
-          <text x="180" y="88" textAnchor="middle" fill="rgba(255,255,255,0.88)" fontSize="7.5" fontFamily="JetBrains Mono">PYDANTIC</text>
+          <text x="180" y="72" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="600" fontFamily="Inter, sans-serif">NLP + ETL</text>
+          <text x="180" y="88" textAnchor="middle" fill="rgba(255,255,255,0.88)" fontSize="7.5" fontFamily="Inter, sans-serif">PYDANTIC</text>
           <path d="M222,76 L268,76" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 3" className="pv-flow-dash" />
           <ellipse cx="299" cy="54" rx="28" ry="10" fill="rgba(255,255,255,0.22)" stroke="#fff" strokeWidth="1.2" />
           <path d="M271,54 V98 A28,10 0 0,0 327,98 V54" fill="rgba(255,255,255,0.14)" stroke="#fff" strokeWidth="1.2" />
-          <text x="299" y="86" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="JetBrains Mono">PGSQL</text>
+          <text x="299" y="86" textAnchor="middle" fill="#fff" fontSize="8.5" fontFamily="Inter, sans-serif">PGSQL</text>
         </svg>
       )
   }

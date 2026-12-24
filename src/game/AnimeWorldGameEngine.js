@@ -777,7 +777,7 @@ export class AnimeWorldGameEngine {
 
       // Name & crisp HP Bar
       ctx.fillStyle = '#e2e8f0'
-      ctx.font = '600 11px "JetBrains Mono", monospace'
+      ctx.font = '600 11px "Inter", sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText(d.name, cx, d.y - 16)
       ctx.fillStyle = 'rgba(255,255,255,0.16)'
@@ -900,7 +900,7 @@ export class AnimeWorldGameEngine {
       const t = this.floatingTexts[i]
       ctx.save()
       ctx.fillStyle = t.color
-      ctx.font = `900 ${Math.floor(18 * t.scale)}px sans-serif`
+      ctx.font = `800 ${Math.floor(18 * t.scale)}px "Inter", sans-serif`
       ctx.shadowBlur = 10
       ctx.shadowColor = t.color
       ctx.fillText(t.text, t.x, t.y)

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { certifications, educations, experiences, skillCategories } from '../data/portfolioData'
 
 export function CommandPalette({
   isOpen,
@@ -17,36 +19,79 @@ export function CommandPalette({
 
   const commands = useMemo(() => {
     const base = [
-      { id: 'r-portal', group: 'Pages', icon: 'fa-solid fa-compass', label: 'Welcome Gateway (Choose Destination)', action: onOpenPortal },
-      { id: 'r-home', group: 'Pages', icon: 'fa-solid fa-house', label: 'Overview', action: () => navigate('/') },
-      { id: 'r-work', group: 'Pages', icon: 'fa-solid fa-cubes', label: 'Work & Case Studies', action: () => navigate('/work') },
-      { id: 'r-exp', group: 'Pages', icon: 'fa-solid fa-briefcase', label: 'Experience', action: () => navigate('/experience') },
-      { id: 'r-cap', group: 'Pages', icon: 'fa-solid fa-layer-group', label: 'Capabilities & Credentials', action: () => navigate('/capabilities') },
-      { id: 'r-contact', group: 'Pages', icon: 'fa-solid fa-paper-plane', label: 'Contact', action: () => navigate('/contact') },
-      { id: 'act-resume', group: 'Actions', icon: 'fa-solid fa-file-arrow-down', label: 'Download Resume (PDF)', action: () => { const a = document.createElement('a'); a.href = '/Kranthi_Bachali_Resume.pdf'; a.download = 'Kranthi_Bachali_Resume.pdf'; document.body.appendChild(a); a.click(); a.remove() } },
-      { id: 'act-theme', group: 'Actions', icon: isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon', label: `Switch to ${isDark ? 'Light' : 'Dark'} Theme`, action: onToggleTheme },
-      { id: 'act-email', group: 'Actions', icon: 'fa-regular fa-copy', label: 'Copy Email Address', action: onCopyEmail },
-      { id: 'act-domain', group: 'Actions', icon: 'fa-solid fa-infinity', label: 'Enter Domain Expansion World', action: onEnterDomain },
-      { id: 'ext-gh', group: 'External', icon: 'fa-brands fa-github', label: 'GitHub (@Kranthii13)', action: () => window.open('https://github.com/Kranthii13', '_blank', 'noopener,noreferrer') },
-      { id: 'ext-li', group: 'External', icon: 'fa-brands fa-linkedin', label: 'LinkedIn', action: () => window.open('https://linkedin.com/in/kranthi-bachali13', '_blank', 'noopener,noreferrer') }
+      { id: 'r-home', group: 'Pages', icon: 'fa-solid fa-house', label: 'Overview', keywords: 'home main portfolio', action: () => navigate('/') },
+      { id: 'r-work', group: 'Pages', icon: 'fa-solid fa-cubes', label: 'Projects & Case Studies', keywords: 'work repos github systems', action: () => navigate('/work') },
+      { id: 'r-exp', group: 'Pages', icon: 'fa-solid fa-briefcase', label: 'Experience', keywords: 'growthaxl career job role', action: () => navigate('/experience') },
+      { id: 'r-cap', group: 'Pages', icon: 'fa-solid fa-layer-group', label: 'Skills & Credentials', keywords: 'capabilities tech stack education certs', action: () => navigate('/capabilities') },
+      { id: 'r-contact', group: 'Pages', icon: 'fa-solid fa-paper-plane', label: 'Contact', keywords: 'email phone hire message', action: () => navigate('/contact') },
+      { id: 'r-portal', group: 'Pages', icon: 'fa-solid fa-compass', label: 'Interactive Lab', keywords: 'portal gateway effects lab', action: onOpenPortal },
+      { id: 'act-resume', group: 'Actions', icon: 'fa-solid fa-file-arrow-down', label: 'Download Resume (PDF)', keywords: 'cv pdf download', action: () => { const a = document.createElement('a'); a.href = '/Kranthi_Bachali_Resume.pdf'; a.download = 'Kranthi_Bachali_Resume.pdf'; document.body.appendChild(a); a.click(); a.remove() } },
+      { id: 'act-theme', group: 'Actions', icon: isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon', label: `Switch to ${isDark ? 'Light' : 'Dark'} Mode`, keywords: 'theme appearance color mode', action: onToggleTheme },
+      { id: 'act-email', group: 'Actions', icon: 'fa-regular fa-copy', label: 'Copy Email Address', keywords: 'gmail kranthikumarss28@gmail.com', action: onCopyEmail },
+      { id: 'act-domain', group: 'Actions', icon: 'fa-solid fa-infinity', label: 'Open Domain World', keywords: 'anime multiverse arena game', action: onEnterDomain },
+      { id: 'ext-gh', group: 'External', icon: 'fa-brands fa-github', label: 'GitHub (@Kranthii13)', keywords: 'code profile repos', action: () => window.open('https://github.com/Kranthii13', '_blank', 'noopener,noreferrer') },
+      { id: 'ext-li', group: 'External', icon: 'fa-brands fa-linkedin', label: 'LinkedIn', keywords: 'profile social connect', action: () => window.open('https://linkedin.com/in/kranthi-bachali13', '_blank', 'noopener,noreferrer') }
     ]
 
     const projectItems = projects.map((p) => ({
       id: `p-${p.id}`,
-      group: 'Systems',
+      group: 'Projects',
       icon: 'fa-regular fa-file-code',
       label: `${p.shortTitle} — ${p.tag}`,
+      keywords: [p.title, p.description, p.architecture, p.category, ...(p.tech || [])].join(' '),
       action: () => navigate('/work', { projectId: p.id })
     }))
 
-    return [...base, ...projectItems]
+    const expItems = experiences.flatMap((exp) =>
+      exp.highlights.map((h) => ({
+        id: `exp-${h.id}`,
+        group: 'Experience',
+        icon: 'fa-solid fa-briefcase',
+        label: `${h.project} (${exp.company})`,
+        keywords: [h.tag, ...(h.metrics || []), ...(h.flow || []), ...(h.points || [])].join(' '),
+        action: () => navigate('/experience')
+      }))
+    )
+
+    const skillItems = skillCategories.map((cat) => ({
+      id: `sk-${cat.id}`,
+      group: 'Skills',
+      icon: cat.icon,
+      label: cat.title,
+      keywords: [cat.subtitle, ...(cat.core || []), ...(cat.integrated || []), ...(cat.skills || [])].join(' '),
+      action: () => navigate('/capabilities')
+    }))
+
+    const credItems = [
+      ...educations.map((e) => ({
+        id: `edu-${e.degree}`,
+        group: 'Credentials',
+        icon: 'fa-solid fa-graduation-cap',
+        label: `${e.degree} — ${e.major} (${e.institution})`,
+        keywords: `${e.period} ${e.grade}`,
+        action: () => navigate('/capabilities')
+      })),
+      ...certifications.map((c) => ({
+        id: `cert-${c.name}`,
+        group: 'Credentials',
+        icon: 'fa-solid fa-certificate',
+        label: `${c.name} — ${c.issuer}`,
+        keywords: 'certificate verified',
+        action: () => navigate('/capabilities')
+      }))
+    ]
+
+    return [...base, ...projectItems, ...expItems, ...skillItems, ...credItems]
   }, [isDark, navigate, onCopyEmail, onEnterDomain, onOpenPortal, onToggleTheme, projects])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return commands
+    if (!q) return commands.filter((c) => c.group === 'Pages' || c.group === 'Actions' || c.group === 'Projects')
     return commands.filter(
-      (c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        c.group.toLowerCase().includes(q) ||
+        (c.keywords && c.keywords.toLowerCase().includes(q))
     )
   }, [commands, query])
 
@@ -56,11 +101,17 @@ export function CommandPalette({
       setActiveIndex(0)
       requestAnimationFrame(() => inputRef.current?.focus())
       document.body.style.overflow = 'hidden'
+      document.documentElement.style.overflow = 'hidden'
+      document.body.dataset.modalOpen = 'true'
     } else {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
+      delete document.body.dataset.modalOpen
     }
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
+      delete document.body.dataset.modalOpen
     }
   }, [isOpen])
 
@@ -97,8 +148,8 @@ export function CommandPalette({
     return acc
   }, {})
 
-  return (
-    <div className="cmd-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Command palette">
+  return createPortal(
+    <div className="cmd-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Global search">
       <div className="cmd-modal" onClick={(e) => e.stopPropagation()}>
         <div className="cmd-search-row">
           <i className="fa-solid fa-magnifying-glass cmd-icon"></i>
@@ -108,8 +159,20 @@ export function CommandPalette({
             className="cmd-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Navigate pages, inspect systems, or run an action..."
+            placeholder="Search projects, skills, tech stack, experience, pages..."
           />
+          {query && (
+            <button
+              type="button"
+              className="cmd-esc"
+              onClick={() => {
+                setQuery('')
+                inputRef.current?.focus()
+              }}
+            >
+              Clear
+            </button>
+          )}
           <button type="button" className="cmd-esc" onClick={onClose}>ESC</button>
         </div>
 
@@ -140,7 +203,24 @@ export function CommandPalette({
             ))
           )}
         </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '9px 16px',
+            borderTop: '1px solid var(--border-subtle)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '10.5px',
+            color: 'var(--text-muted)'
+          }}
+        >
+          <span>{filtered.length} {filtered.length === 1 ? 'result' : 'results'}</span>
+          <span>↑↓ navigate • ↵ open • ESC close</span>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

@@ -75,21 +75,18 @@ function App() {
   const handoffTimerRef = useRef(null)
   const internalNavRef = useRef(false)
 
-  // Live 4-palette color theme + independent dark/light mode (persisted in localStorage)
+  // Live 4-palette color theme + independent dark/light mode (defaults to Sapphire Dark)
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem('kb-theme')
-      if (!saved || saved === 'pearl') return 'gold'
-      return COLOR_THEMES.some((t) => t.id === saved) ? saved : 'gold'
-    } catch { return 'gold' }
+      const saved = localStorage.getItem('kb-theme-v2')
+      return COLOR_THEMES.some((t) => t.id === saved) ? saved : 'midnight'
+    } catch { return 'midnight' }
   })
   const [isDark, setIsDark] = useState(() => {
     try {
       const savedMode = localStorage.getItem('kb-mode')
       if (savedMode === 'light') return false
-      if (savedMode === 'dark') return true
-      const legacyTheme = localStorage.getItem('kb-theme')
-      return legacyTheme !== 'pearl'
+      return true
     } catch { return true }
   })
 
@@ -97,7 +94,7 @@ function App() {
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.setAttribute('data-theme', theme)
     try {
-      localStorage.setItem('kb-theme', theme)
+      localStorage.setItem('kb-theme-v2', theme)
       localStorage.setItem('kb-mode', isDark ? 'dark' : 'light')
     } catch {}
   }, [isDark, theme])
@@ -112,7 +109,7 @@ function App() {
     })
     triggerThemeWipe(originEl, isDark, setIsDark, {
       nextTheme: nextId,
-      wipeColor: THEME_CANVAS[isDark ? 'dark' : 'light'][nextId] || (isDark ? '#0b0b0c' : '#faf7f0'),
+      wipeColor: THEME_CANVAS[isDark ? 'dark' : 'light'][nextId] || (isDark ? '#060811' : '#f4f6fa'),
       onApply: () => setTheme(nextId)
     })
   }, [isDark, theme])
@@ -125,7 +122,7 @@ function App() {
     })
     triggerThemeWipe(originEl, nextDark, setIsDark, {
       nextTheme: theme,
-      wipeColor: THEME_CANVAS[nextDark ? 'dark' : 'light'][theme] || (nextDark ? '#0b0b0c' : '#faf7f0')
+      wipeColor: THEME_CANVAS[nextDark ? 'dark' : 'light'][theme] || (nextDark ? '#060811' : '#f4f6fa')
     })
   }, [isDark, theme])
 
@@ -258,6 +255,7 @@ function App() {
             onToggleThemeWipe={handleToggleThemeWipe}
             onEnterDomain={() => setIsDomainMode(true)}
             onOpenPortal={openPortal}
+            onOpenPalette={() => setIsPaletteOpen(true)}
           />
 
           <ElasticOverscroll>

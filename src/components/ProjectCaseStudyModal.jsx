@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GlidingTabs, MagneticButton } from './MotionPrimitives'
-import { ConnectedProgress } from './InteractionKit'
+import { ConnectedProgress, rubberBand } from './InteractionKit'
 import { ProjectVisual } from './ProjectVisual'
 
 const MODAL_TABS = [
@@ -22,6 +22,7 @@ export function ProjectCaseStudyModal({
 }) {
   const [tab, setTab] = useState('overview')
   const bodyRef = useRef(null)
+  const contentRef = useRef(null)
 
   const currentIdx = project ? projects.findIndex((p) => p.id === project.id) : -1
   const canCycle = projects.length > 1 && currentIdx !== -1
@@ -31,12 +32,16 @@ export function ProjectCaseStudyModal({
   useEffect(() => {
     setTab('overview')
     if (bodyRef.current) bodyRef.current.scrollTop = 0
+    if (contentRef.current) contentRef.current.style.transform = ''
   }, [project?.id])
 
   useEffect(() => {
     if (!project) return
-    const prevOverflow = document.body.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    document.body.dataset.modalOpen = 'true'
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.()
       else if (e.key === 'ArrowLeft' && prevProject) onSelectProject?.(prevProject)
@@ -44,10 +49,117 @@ export function ProjectCaseStudyModal({
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prevOverflow
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      delete document.body.dataset.modalOpen
       window.removeEventListener('keydown', onKey)
     }
   }, [nextProject, onClose, onSelectProject, prevProject, project])
+
+  // Native iOS-style rubber-band overscroll isolated strictly to the modal body (no layout shift, no bounce)
+  useEffect(() => {
+    const body = bodyRef.current
+    const inner = contentRef.current
+    if (!body || !inner || !project) return
+
+    const LIMIT = 46
+    let target = 0
+    let current = 0
+    let touchActive = false
+    let touchStartY = null
+    let rafId = null
+    let releaseTimer = null
+
+    const pump = () => {
+      const k = touchActive ? 0.34 : 0.14
+      current += (target - current) * k
+
+      if (!touchActive && Math.abs(target) < 0.1 && Math.abs(current) < 0.15) {
+        current = 0
+        target = 0
+        inner.style.transform = ''
+        rafId = null
+        return
+      }
+
+      const display = rubberBand(current, LIMIT)
+      inner.style.transform = `translate3d(0, ${display.toFixed(2)}px, 0)`
+      rafId = requestAnimationFrame(pump)
+    }
+
+    const ensureLoop = () => {
+      if (rafId === null) rafId = requestAnimationFrame(pump)
+    }
+
+    const scheduleRelease = (ms = 110) => {
+      if (releaseTimer) clearTimeout(releaseTimer)
+      releaseTimer = setTimeout(() => {
+        target = 0
+        ensureLoop()
+      }, ms)
+    }
+
+    const onBodyWheel = (e) => {
+      const atTop = body.scrollTop <= 0.5 && e.deltaY < 0
+      const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && e.deltaY > 0
+      if (atTop || atBottom) {
+        e.preventDefault()
+        e.stopPropagation()
+        target = Math.max(-200, Math.min(200, target - e.deltaY * 0.44))
+        ensureLoop()
+        scheduleRelease(105)
+      } else {
+        e.stopPropagation()
+        target = 0
+      }
+    }
+
+    const onTouchStart = (e) => {
+      touchStartY = e.touches[0]?.clientY ?? null
+      touchActive = false
+    }
+
+    const onTouchMove = (e) => {
+      if (touchStartY === null) return
+      const curr = e.touches[0]?.clientY ?? touchStartY
+      const delta = curr - touchStartY
+      const atTop = body.scrollTop <= 0.5 && delta > 0
+      const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && delta < 0
+      if (atTop || atBottom) {
+        e.preventDefault()
+        e.stopPropagation()
+        touchActive = true
+        if (releaseTimer) clearTimeout(releaseTimer)
+        target = Math.max(-240, Math.min(240, delta))
+        ensureLoop()
+      } else {
+        e.stopPropagation()
+      }
+    }
+
+    const onTouchEnd = () => {
+      touchStartY = null
+      touchActive = false
+      target = 0
+      ensureLoop()
+    }
+
+    body.addEventListener('wheel', onBodyWheel, { passive: false })
+    body.addEventListener('touchstart', onTouchStart, { passive: true })
+    body.addEventListener('touchmove', onTouchMove, { passive: false })
+    body.addEventListener('touchend', onTouchEnd, { passive: true })
+    body.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (releaseTimer) clearTimeout(releaseTimer)
+      inner.style.transform = ''
+      body.removeEventListener('wheel', onBodyWheel)
+      body.removeEventListener('touchstart', onTouchStart)
+      body.removeEventListener('touchmove', onTouchMove)
+      body.removeEventListener('touchend', onTouchEnd)
+      body.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [project, tab])
 
   if (!project) return null
 
@@ -118,8 +230,9 @@ export function ProjectCaseStudyModal({
           </div>
         </header>
 
-        {/* Scrollable Body */}
+        {/* Scrollable Body with isolated native-style rubber-band overscroll */}
         <div className="pcs-body" ref={bodyRef}>
+          <div className="pcs-body-inner" ref={contentRef}>
           <div className="pcs-banner" style={{ background: project.gradient }}>
             <div className="project-banner-noise" aria-hidden="true" />
             <ProjectVisual type={project.visualType} />
@@ -272,6 +385,7 @@ export function ProjectCaseStudyModal({
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Sticky Footer */}

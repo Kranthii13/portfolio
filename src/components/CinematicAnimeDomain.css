@@ -12,7 +12,7 @@
   background-color: #030308;
   color: #f5f5f7;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-sans, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
   user-select: none;
 }
 

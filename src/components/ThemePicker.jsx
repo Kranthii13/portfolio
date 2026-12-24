@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 export const COLOR_THEMES = [
-  { id: 'gold', label: 'Gold', swatch: '#d4af63', grad: 'linear-gradient(135deg, #c29542, #e4c98a)' },
   { id: 'midnight', label: 'Sapphire', swatch: '#60a5fa', grad: 'linear-gradient(135deg, #1d4ed8, #4f46e5)' },
   { id: 'emerald', label: 'Emerald', swatch: '#34d399', grad: 'linear-gradient(135deg, #047857, #0f766e)' },
-  { id: 'crimson', label: 'Crimson', swatch: '#fb7185', grad: 'linear-gradient(135deg, #9f1239, #be123c)' }
+  { id: 'crimson', label: 'Crimson', swatch: '#fb7185', grad: 'linear-gradient(135deg, #9f1239, #be123c)' },
+  { id: 'gold', label: 'Gold', swatch: '#d4af63', grad: 'linear-gradient(135deg, #c29542, #e4c98a)' }
 ]
 
 export function ThemePicker({ theme, onSelect }) {

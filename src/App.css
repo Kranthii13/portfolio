@@ -4,9 +4,10 @@
    ========================================================================== */
 
 :root {
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Crisp Pearl Light Theme */
   --bg-canvas: #f4f6fa;
@@ -128,6 +129,10 @@ body {
   color: var(--text-primary);
   line-height: 1.55;
   overflow-x: hidden;
+}
+
+pre, code, kbd {
+  font-family: var(--font-code);
 }
 
 .app-shell {
@@ -1091,7 +1096,7 @@ body {
 .code-dot-row { display: inline-flex; align-items: center; gap: 7px; }
 .code-dot-row span:first-child { width: 7px; height: 7px; border-radius: 50%; }
 .code-status-ok { color: #34d399; }
-.console-code { padding: 14px 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #e2e8f0; overflow-x: auto; margin: 0; }
+.console-code { padding: 14px 16px; font-family: var(--font-code); font-size: 12px; line-height: 1.6; color: #e2e8f0; overflow-x: auto; margin: 0; }
 
 /* ==========================================================================
    Full-Width Bands & Bento Grids
@@ -1479,6 +1484,7 @@ body {
   .bento-metrics-full { grid-template-columns: repeat(2, 1fr); }
   .featured-drag-grid, .edu-full-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-grid-full { grid-template-columns: repeat(2, 1fr); }
+  .cmd-btn-label { display: none; }
 }
 
 @media (max-width: 920px) {
