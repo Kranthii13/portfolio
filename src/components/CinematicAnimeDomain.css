@@ -1,0 +1,572 @@
+/* ==========================================================================
+   Cinematic Exact Anime Domain Expansion Experience (CinematicAnimeDomain.css)
+   ========================================================================== */
+
+.anime-cinematic-world {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background-color: #030308;
+  color: #f5f5f7;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+  user-select: none;
+}
+
+/* Background Anime Illustration Layer */
+.anime-bg-hero-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.anime-bg-hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.65) saturate(1.25) contrast(1.15);
+  transform: scale(1.03);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+}
+
+.anime-bg-hero-image.expanding-warp {
+  animation: anime-warp-surge 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes anime-warp-surge {
+  0% { transform: scale(1.2) rotate(-2deg); filter: brightness(2.2) contrast(1.4); }
+  50% { transform: scale(0.98) rotate(1deg); filter: brightness(1.5); }
+  100% { transform: scale(1.03) rotate(0deg); filter: brightness(0.65) saturate(1.25) contrast(1.15); }
+}
+
+.anime-bg-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(3, 3, 8, 0.3) 0%, rgba(3, 3, 8, 0.88) 75%, #030308 100%);
+  pointer-events: none;
+}
+
+.anime-cel-shading-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* Aura Particle Canvas */
+.domain-fx-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.expansion-screen-flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  background: radial-gradient(circle at center, var(--char-glow) 0%, transparent 80%);
+  animation: screen-shockwave 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes screen-shockwave {
+  0% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 0.9; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* ==========================================================================
+   HUD Layout
+   ========================================================================== */
+.anime-cinema-hud {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 36px;
+  pointer-events: none;
+}
+
+.anime-cinema-hud * {
+  pointer-events: auto;
+}
+
+/* Top Navigation Bar */
+.cinema-hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cinema-back-btn {
+  background: rgba(15, 15, 25, 0.8);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 10px 22px;
+  border-radius: 980px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+.cinema-back-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateX(-4px);
+  border-color: #ffffff;
+}
+
+.cinema-domain-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(5, 5, 12, 0.85);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--char-color);
+  padding: 8px 22px;
+  border-radius: 980px;
+  box-shadow: 0 0 25px var(--char-glow);
+}
+
+.domain-core-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--char-color);
+  box-shadow: 0 0 14px var(--char-color);
+  animation: core-flicker 1.4s infinite alternate;
+}
+
+.cinema-sound-btn {
+  background: rgba(15, 15, 25, 0.8);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.cinema-sound-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   Center Stage: Character Profile & Techniques List
+   ========================================================================== */
+.cinema-main-stage {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.cinema-char-profile {
+  background: rgba(10, 10, 18, 0.78);
+  backdrop-filter: blur(35px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 4px solid var(--char-color);
+  border-radius: 24px;
+  padding: 32px 36px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px var(--char-glow);
+}
+
+.anime-origin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--char-color);
+  margin-bottom: 8px;
+}
+
+.cinema-char-name {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.cinema-domain-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--char-color);
+  margin-bottom: 14px;
+}
+
+.cinema-char-quote {
+  font-size: 14.5px;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  margin-bottom: 22px;
+  border-left: 2px solid rgba(255, 255, 255, 0.2);
+  padding-left: 14px;
+}
+
+.cinema-stats-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+
+.stat-meter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+}
+
+.stat-meter-label strong {
+  color: #ffffff;
+}
+
+.meter-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 980px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 980px;
+  transition: width 0.4s ease;
+}
+
+.expand-domain-cta-btn {
+  background: var(--char-color);
+  color: #030308;
+  border: none;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 14px 28px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  box-shadow: 0 0 30px var(--char-glow);
+  transition: all 0.25s ease;
+}
+
+.expand-domain-cta-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.2);
+  box-shadow: 0 0 45px var(--char-glow);
+}
+
+/* Techniques Interactive List */
+.cinema-techniques-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.technique-panel-header {
+  margin-bottom: 4px;
+}
+
+.header-kanji {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--char-color);
+  font-weight: 800;
+}
+
+.technique-panel-header h4 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.technique-panel-header p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.techniques-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.technique-interactive-card {
+  background: rgba(14, 14, 24, 0.75);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.technique-interactive-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: var(--char-color);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.technique-interactive-card:hover {
+  background: rgba(25, 25, 42, 0.9);
+  border-color: var(--char-color);
+  transform: translateX(6px);
+}
+
+.technique-interactive-card.active-technique {
+  background: rgba(28, 28, 48, 0.95);
+  border-color: var(--char-color);
+  box-shadow: 0 0 25px var(--char-glow);
+}
+
+.technique-interactive-card.active-technique::before {
+  opacity: 1;
+}
+
+.tech-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tech-idx {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--char-color);
+}
+
+.tech-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.tech-desc {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.45;
+}
+
+/* Cast Skill Toast */
+.technique-cast-toast {
+  position: absolute;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--char-color);
+  padding: 12px 28px;
+  border-radius: 980px;
+  font-size: 13.5px;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 0 35px var(--char-glow);
+  animation: toast-fly 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 50;
+}
+
+.cast-flame {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--char-color);
+  box-shadow: 0 0 12px var(--char-color);
+}
+
+@keyframes toast-fly {
+  from { opacity: 0; transform: translate(-50%, 15px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==========================================================================
+   Bottom Character Carousel Dock
+   ========================================================================== */
+.cinema-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dock-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.characters-dock-pills {
+  display: flex;
+  gap: 14px;
+  background: rgba(10, 12, 22, 0.85);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 8px 12px;
+  border-radius: 980px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.8);
+  max-width: 90vw;
+  overflow-x: auto;
+}
+
+.dock-char-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 16px 6px 8px;
+  border-radius: 980px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.dock-avatar-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.dock-char-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.dock-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.dock-anime {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.dock-char-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dock-char-btn.active-dock-char {
+  background: var(--btn-theme);
+  box-shadow: 0 0 20px var(--btn-glow);
+}
+
+.dock-char-btn.active-dock-char .dock-name {
+  color: #030308;
+}
+
+.dock-char-btn.active-dock-char .dock-anime {
+  color: rgba(0, 0, 0, 0.7);
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .cinema-main-stage {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    overflow-y: auto;
+    max-height: calc(100vh - 210px);
+    padding: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .anime-cinema-hud {
+    padding: 16px 18px;
+  }
+
+  .cinema-domain-badge {
+    display: none;
+  }
+
+  .cinema-char-name {
+    font-size: 28px;
+  }
+
+  .characters-dock-pills {
+    padding: 6px 8px;
+  }
+}

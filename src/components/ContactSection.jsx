@@ -1,53 +1,121 @@
-export function ContactSection() {
+import { useState } from 'react'
+import confetti from 'canvas-confetti'
+import { SpotlightCard } from './SpotlightCard'
+
+const EMAIL = 'kranthikumarss28@gmail.com'
+
+export function ContactSection({ onCopyEmail }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(EMAIL)
+    setCopied(true)
+    if (onCopyEmail) onCopyEmail()
+    try {
+      confetti({
+        particleCount: 55,
+        spread: 65,
+        origin: { y: 0.72 },
+        colors: ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981']
+      })
+    } catch {
+      // Ignore if reduced motion / canvas blocked
+    }
+    setTimeout(() => setCopied(false), 2200)
+  }
+
   return (
-    <section id="contact" className="section-wrap">
+    <section id="contact" className="section-wrap contact-section">
       <div className="container">
-        <div className="contact-glass-box animate-on-scroll">
-          <div className="contact-badge"><span className="tag-dot"></span> Available for Engineering Roles</div>
-          <h2 className="contact-title">Let's build groundbreaking software together.</h2>
-          <p className="contact-desc">
-            Open to discussions around AI systems, data platforms, and full stack engineering roles in Hyderabad, Bengaluru, or remote.
-          </p>
+        <SpotlightCard accent="#3b82f6" className="contact-hero-card animate-on-scroll">
+          <div className="contact-aurora-mesh" aria-hidden="true" />
+          <div className="contact-inner">
+            <div className="hero-badge contact-status">
+              <span className="status-beacon">
+                <span className="beacon-ping"></span>
+                <span className="beacon-core"></span>
+              </span>
+              <span>Available for Full Stack &amp; AI Engineering Roles</span>
+            </div>
 
-          <div className="contact-buttons">
-            <a href="mailto:kranthikumarss28@gmail.com" className="apple-button-primary email-btn">
-              <i className="fa-regular fa-envelope"></i> kranthikumarss28@gmail.com
-            </a>
-            <a href="tel:+916304273921" className="apple-button-glass">
-              <i className="fa-solid fa-phone"></i> +91 6304273921
-            </a>
-          </div>
+            <h2 className="contact-heading">
+              Let&apos;s build something <span className="aurora-text">extraordinary</span> together.
+            </h2>
+            <p className="contact-desc">
+              Open to conversations about AI systems, distributed data platforms, and craft-driven frontend engineering in Hyderabad, Bengaluru, or remote.
+            </p>
 
-          <div className="social-pill-group">
-            <a href="https://github.com/Kranthii13" target="_blank" rel="noopener noreferrer" className="social-pill">
-              <i className="fa-brands fa-github"></i> <span>GitHub (@Kranthii13)</span>
-            </a>
-            <a href="https://linkedin.com/in/kranthi-bachali13" target="_blank" rel="noopener noreferrer" className="social-pill">
-              <i className="fa-brands fa-linkedin"></i> <span>LinkedIn</span>
-            </a>
-            <a href="mailto:kranthikumarss28@gmail.com" className="social-pill">
-              <i className="fa-regular fa-envelope"></i> <span>Email</span>
-            </a>
-            <span className="social-pill info-pill">
-              <i className="fa-solid fa-location-dot"></i> <span>Hyderabad, India</span>
-            </span>
+            <div className="contact-cta-row">
+              <a href={`mailto:${EMAIL}`} className="btn-primary-glow contact-primary-btn">
+                <i className="fa-regular fa-envelope"></i>
+                <span>Send an Email</span>
+                <i className="fa-solid fa-arrow-right btn-arrow"></i>
+              </a>
+              <button type="button" className="btn-glass contact-copy-btn" onClick={handleCopy}>
+                <i className={copied ? 'fa-solid fa-check' : 'fa-regular fa-copy'}></i>
+                <span>{copied ? 'Email Copied!' : EMAIL}</span>
+              </button>
+              <a href="tel:+916304273921" className="btn-glass">
+                <i className="fa-solid fa-phone"></i>
+                <span>+91 6304273921</span>
+              </a>
+            </div>
+
+            <div className="social-row">
+              <a
+                href="https://github.com/Kranthii13"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-chip"
+              >
+                <i className="fa-brands fa-github"></i>
+                <span>GitHub (@Kranthii13)</span>
+              </a>
+              <a
+                href="https://linkedin.com/in/kranthi-bachali13"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-chip"
+              >
+                <i className="fa-brands fa-linkedin"></i>
+                <span>LinkedIn</span>
+              </a>
+              <span className="social-chip social-loc">
+                <i className="fa-solid fa-location-dot"></i>
+                <span>Hyderabad, India</span>
+              </span>
+            </div>
           </div>
-        </div>
+        </SpotlightCard>
       </div>
     </section>
   )
 }
 
 export function Footer() {
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   return (
-    <footer className="apple-footer">
-      <div className="container footer-row">
-        <div className="footer-left">
-          <span className="footer-logo"> Kranthi Bachali</span>
-          <p>Full Stack Engineer (AI Systems & Data Platforms) &bull; Hyderabad, India</p>
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <div className="footer-brand-block">
+          <div className="footer-brand-row">
+            <span className="brand-monogram footer-monogram">KB</span>
+            <span className="footer-name">Kranthi Bachali</span>
+          </div>
+          <p className="footer-sub">Full Stack Engineer • AI Systems &amp; Data Platforms • Hyderabad, India</p>
         </div>
+
         <div className="footer-right">
-          <span>&copy; 2026 Kranthi Bachali. Engineered with React + Vite & Apple Design Standards.</span>
+          <span className="footer-copy">© 2026 Kranthi Bachali • Crafted with React + Vite</span>
+          <button
+            type="button"
+            className="back-to-top-btn"
+            onClick={scrollTop}
+            aria-label="Scroll back to top"
+            title="Back to top"
+          >
+            <i className="fa-solid fa-arrow-up"></i>
+          </button>
         </div>
       </div>
     </footer>
