@@ -406,19 +406,21 @@ export function GlidingTabs({
       const btn = itemRefs.current[value]
       const bar = barRef.current
       if (!btn || !bar) return
-      const bRect = btn.getBoundingClientRect()
-      const barRect = bar.getBoundingClientRect()
+      // Use offsetLeft/offsetWidth so CSS 3D tilt transforms & scrollLeft never skew the pill
       setPill({
-        x: bRect.left - barRect.left,
-        w: bRect.width,
-        ready: true
+        x: btn.offsetLeft,
+        w: btn.offsetWidth,
+        ready: btn.offsetWidth > 0
       })
     }
     measure()
+    const raf = requestAnimationFrame(measure)
     const ro = new ResizeObserver(measure)
     if (barRef.current) ro.observe(barRef.current)
     window.addEventListener('resize', measure)
+    document.fonts?.ready?.then(measure).catch(() => {})
     return () => {
+      cancelAnimationFrame(raf)
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }

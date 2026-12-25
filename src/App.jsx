@@ -16,14 +16,20 @@ import {
 
 const THEME_CANVAS = {
   dark: {
-    gold: '#0b0b0c',
-    midnight: '#060811',
-    emerald: '#060b09',
-    crimson: '#0c0709'
+    blue: '#0a0b0e',
+    midnight: '#111313',
+    matte: '#141414',
+    black: '#000000',
+    gold: '#0d0c0a',
+    emerald: '#090e0c',
+    crimson: '#100b0d'
   },
   light: {
+    blue: '#f5f5f7',
+    midnight: '#f2fbfa',
+    matte: '#f5f5f5',
+    black: '#fafafa',
     gold: '#faf7f0',
-    midnight: '#f4f6fa',
     emerald: '#f2fbf7',
     crimson: '#fdf4f6'
   }
@@ -78,9 +84,9 @@ function App() {
   // Live 4-palette color theme + independent dark/light mode (defaults to Sapphire Dark)
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem('kb-theme-v2')
-      return COLOR_THEMES.some((t) => t.id === saved) ? saved : 'midnight'
-    } catch { return 'midnight' }
+      const saved = localStorage.getItem('kb-theme-v3')
+      return COLOR_THEMES.some((t) => t.id === saved) ? saved : 'blue'
+    } catch { return 'blue' }
   })
   const [isDark, setIsDark] = useState(() => {
     try {
@@ -94,7 +100,7 @@ function App() {
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.setAttribute('data-theme', theme)
     try {
-      localStorage.setItem('kb-theme-v2', theme)
+      localStorage.setItem('kb-theme-v3', theme)
       localStorage.setItem('kb-mode', isDark ? 'dark' : 'light')
     } catch {}
   }, [isDark, theme])

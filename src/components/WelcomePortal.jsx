@@ -48,7 +48,7 @@ const PORTAL_DESTINATIONS = [
     desc: 'Cinematic multiverse showcase — One Piece, JJK, Naruto & Solo Leveling.',
     cta: 'Enter Gallery',
     icon: 'fa-solid fa-infinity',
-    accent: '#a855f7'
+    accent: '#0ea5e9'
   },
   {
     id: 'systems',
@@ -64,8 +64,8 @@ const PORTAL_DESTINATIONS = [
 
 const STACK_LAYERS = [
   { name: 'UI & Motion Layer', tech: 'React 18 • Canvas • Physics', color: '#38bdf8' },
-  { name: 'API Gateway', tech: 'Node.js • JWT • Rate Limiter', color: '#818cf8' },
-  { name: 'AI & RAG Engine', tech: 'FastAPI • LangChain • Vectors', color: '#a855f7' },
+  { name: 'API Gateway', tech: 'Node.js • JWT • Rate Limiter', color: '#0ea5e9' },
+  { name: 'AI & RAG Engine', tech: 'FastAPI • LangChain • Vectors', color: '#06b6d4' },
   { name: 'Query Engine', tech: 'Trino • Apache Iceberg', color: '#10b981' }
 ]
 

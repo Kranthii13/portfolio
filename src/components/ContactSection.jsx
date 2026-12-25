@@ -16,7 +16,7 @@ export function ContactSection({ onCopyEmail }) {
         particleCount: 55,
         spread: 65,
         origin: { y: 0.72 },
-        colors: ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981']
+        colors: ['#3b82f6', '#0ea5e9', '#06b6d4', '#10b981']
       })
     } catch {
       // Ignore if reduced motion / canvas blocked

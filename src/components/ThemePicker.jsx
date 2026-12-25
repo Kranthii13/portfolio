@@ -1,23 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
 
-export const COLOR_THEMES = [
-  { id: 'midnight', label: 'Sapphire', swatch: '#60a5fa', grad: 'linear-gradient(135deg, #1d4ed8, #4f46e5)' },
-  { id: 'emerald', label: 'Emerald', swatch: '#34d399', grad: 'linear-gradient(135deg, #047857, #0f766e)' },
-  { id: 'crimson', label: 'Crimson', swatch: '#fb7185', grad: 'linear-gradient(135deg, #9f1239, #be123c)' },
-  { id: 'gold', label: 'Gold', swatch: '#d4af63', grad: 'linear-gradient(135deg, #c29542, #e4c98a)' }
+export const PRIMARY_THEME = {
+  id: 'blue',
+  label: 'Blue',
+  swatch: '#0071e3',
+  grad: '#0071e3'
+}
+
+export const EXTRA_THEMES = [
+  { id: 'midnight', label: 'Cyan Mint', swatch: '#a5f3fc', grad: '#a5f3fc' },
+  { id: 'matte', label: 'Matte Black', swatch: '#1c1c1c', grad: '#1c1c1c' },
+  { id: 'black', label: 'Pure Black', swatch: '#000000', grad: '#000000' },
+  { id: 'emerald', label: 'Emerald', swatch: '#86efac', grad: '#86efac' },
+  { id: 'crimson', label: 'Crimson', swatch: '#fda4af', grad: '#fda4af' },
+  { id: 'gold', label: 'Gold', swatch: '#f3dfb0', grad: '#f3dfb0' }
 ]
+
+export const COLOR_THEMES = [PRIMARY_THEME, ...EXTRA_THEMES]
 
 export function ThemePicker({ theme, onSelect }) {
   const [open, setOpen] = useState(false)
+  const [showMore, setShowMore] = useState(false)
   const wrapRef = useRef(null)
-  const current = COLOR_THEMES.find((t) => t.id === theme) || COLOR_THEMES[0]
+  const current = COLOR_THEMES.find((t) => t.id === theme) || PRIMARY_THEME
 
   useEffect(() => {
     if (!open) return
     const onDoc = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false)
+        setShowMore(false)
+      }
     }
-    const onEsc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        setShowMore(false)
+      }
+    }
     document.addEventListener('mousedown', onDoc)
     document.addEventListener('keydown', onEsc)
     return () => {
@@ -26,13 +46,19 @@ export function ThemePicker({ theme, onSelect }) {
     }
   }, [open])
 
+  const pick = (id, el) => {
+    onSelect(id, el)
+    setOpen(false)
+    setShowMore(false)
+  }
+
   return (
     <div className="tp-wrap" ref={wrapRef}>
       <button
         type="button"
         className={`tp-trigger ${open ? 'open' : ''}`}
         onClick={() => setOpen((o) => !o)}
-        title="Switch Color Theme"
+        title="Appearance"
         aria-label="Switch color theme"
         aria-expanded={open}
       >
@@ -41,24 +67,53 @@ export function ThemePicker({ theme, onSelect }) {
       </button>
 
       <div className={`tp-popover ${open ? 'open' : ''}`} role="menu" aria-hidden={!open}>
-        <span className="tp-head">Color Theme</span>
-        {COLOR_THEMES.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="menuitemradio"
-            aria-checked={theme === t.id}
-            className={`tp-option ${theme === t.id ? 'active' : ''}`}
-            onClick={(e) => {
-              onSelect(t.id, e.currentTarget)
-              setOpen(false)
-            }}
-          >
-            <span className="tp-swatch" style={{ background: t.grad }} />
-            <span className="tp-name">{t.label}</span>
-            {theme === t.id && <i className="fa-solid fa-check tp-check"></i>}
-          </button>
-        ))}
+        <span className="tp-head">Appearance</span>
+
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked={theme === PRIMARY_THEME.id}
+          className={`tp-option ${theme === PRIMARY_THEME.id ? 'active' : ''}`}
+          onClick={(e) => pick(PRIMARY_THEME.id, e.currentTarget)}
+        >
+          <span className="tp-swatch" style={{ background: PRIMARY_THEME.grad }} />
+          <span className="tp-name">Default · Blue</span>
+          {theme === PRIMARY_THEME.id && <i className="fa-solid fa-check tp-check"></i>}
+        </button>
+
+        <button
+          type="button"
+          className="tp-option tp-more-toggle"
+          onClick={() => setShowMore((m) => !m)}
+          aria-expanded={showMore}
+        >
+          <span className="tp-name" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            More themes
+          </span>
+          <i
+            className={`fa-solid fa-chevron-${showMore ? 'down' : 'right'}`}
+            style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--text-muted)' }}
+          ></i>
+        </button>
+
+        {showMore && (
+          <div className="tp-more-list">
+            {EXTRA_THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={theme === t.id}
+                className={`tp-option ${theme === t.id ? 'active' : ''}`}
+                onClick={(e) => pick(t.id, e.currentTarget)}
+              >
+                <span className="tp-swatch" style={{ background: t.grad }} />
+                <span className="tp-name">{t.label}</span>
+                {theme === t.id && <i className="fa-solid fa-check tp-check"></i>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

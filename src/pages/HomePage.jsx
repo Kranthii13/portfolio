@@ -19,7 +19,7 @@ const CONSOLE_TABS = [
     value: 'rag',
     label: 'RAG Pipeline',
     icon: 'fa-solid fa-brain',
-    accent: '#3b82f6',
+    accent: 'var(--tab-rag)',
     endpoint: 'POST /v1/agents/query',
     latency: '142 ms',
     status: 'Sample • Grounded Citations',
@@ -41,7 +41,7 @@ const CONSOLE_TABS = [
     value: 'lakehouse',
     label: 'Lakehouse',
     icon: 'fa-solid fa-cubes',
-    accent: '#06b6d4',
+    accent: 'var(--tab-lake)',
     endpoint: 'TRINO / iceberg.prod',
     latency: '0.68 s',
     status: 'Federated • Partition Pruned',
@@ -61,7 +61,7 @@ GROUP BY 1 ORDER BY p50 ASC;
     value: 'microservices',
     label: 'Microservices',
     icon: 'fa-solid fa-server',
-    accent: '#6366f1',
+    accent: 'var(--tab-mesh)',
     endpoint: 'GATEWAY / mesh-health',
     latency: '99.9%',
     status: 'Healthy • 5/5 Services Up',
@@ -115,61 +115,23 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
       <section className="hero-band">
         <div className="hero-split-full">
           <div className="hero-intro-col">
-            <div className="hero-pill-badge">
-              <span className="status-beacon">
-                <span className="beacon-ping" />
-                <span className="beacon-core" />
-              </span>
-              <span>SOFTWARE ENGINEER I • GROWTHAXL</span>
-            </div>
-
             <h1 className="hero-headline-rich">
               Kranthi Bachali
               <span className="hero-subline">
-                Crafting <span className="aurora-text">intelligent systems</span> &amp; fluid interfaces.
+                Software Engineer building <span className="aurora-text">AI systems</span> and web apps.
               </span>
             </h1>
 
             <p className="hero-desc-rich">
-              I architect end-to-end RAG pipelines, sub-second Trino &amp; Apache Iceberg lakehouses,
-              high-concurrency FastAPI microservices, and tactile React experiences built for speed and delight.
+              I work on RAG pipelines, Trino and Apache Iceberg lakehouses, FastAPI microservices,
+              and React interfaces at GrowthAxl in Hyderabad.
             </p>
 
             <div className="hero-cta-row">
               <MagneticButton className="btn-primary-glow" onClick={() => navigate('/work')}>
-                <span>Explore Systems</span>
+                <span>View Projects</span>
                 <i className="fa-solid fa-arrow-right"></i>
               </MagneticButton>
-              <MagneticButton className="btn-glass" onClick={() => navigate('/contact')}>
-                <span>Start a Conversation</span>
-              </MagneticButton>
-              <MagneticButton className="btn-quiet-cmd" onClick={onOpenPalette}>
-                <i className="fa-solid fa-terminal"></i>
-                <span>Quick Jump</span>
-                <kbd>⌘K</kbd>
-              </MagneticButton>
-            </div>
-
-            <div className="hero-quick-stats">
-              <div className="hqs-item">
-                <span className="hqs-val">99.9%</span>
-                <span className="hqs-lbl">API Uptime</span>
-              </div>
-              <span className="hqs-sep" />
-              <div className="hqs-item">
-                <span className="hqs-val">&lt; 1.0s</span>
-                <span className="hqs-lbl">Lakehouse SQL</span>
-              </div>
-              <span className="hqs-sep" />
-              <div className="hqs-item">
-                <span className="hqs-val">8+</span>
-                <span className="hqs-lbl">Shipped Repos</span>
-              </div>
-              <span className="hqs-sep" />
-              <div className="hqs-item">
-                <span className="hqs-val">AI + UI</span>
-                <span className="hqs-lbl">Full Stack</span>
-              </div>
             </div>
           </div>
 
@@ -242,32 +204,14 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
         </div>
       </section>
 
-      {/* Full-Width Metrics Bento */}
-      <section className="band">
-        <div className="bento-metrics-full">
-          {keyImpactMetrics.map((m) => (
-            <VelocityTilt key={m.label} className="metric-glass-card" accent={m.accent} maxDeg={5}>
-              <div className="mg-top">
-                <span className="mg-num" style={{ color: m.accent }}>{m.metric}</span>
-                <span className="mg-dot" style={{ background: m.accent, boxShadow: `0 0 12px ${m.accent}` }} />
-              </div>
-              <span className="mg-label">{m.label}</span>
-              <p className="mg-detail">{m.detail}</p>
-            </VelocityTilt>
-          ))}
-        </div>
-      </section>
-
       {/* Featured Draggable Systems Preview */}
       <section className="band">
         <div className="band-header-row">
           <div>
-            <span className="eyebrow">
-              01 / SELECTED SYSTEMS
-            </span>
-            <h2 className="band-title-rich">Featured Architecture</h2>
+            <span className="eyebrow">Selected work</span>
+            <h2 className="band-title-rich">Featured Systems</h2>
             <p className="band-sub-hint">
-              <i className="fa-solid fa-hand"></i> Drag cards to lift &amp; reorder — click to inspect specs.
+              Drag to reorder or click any card for architecture notes.
             </p>
           </div>
           <MagneticButton className="btn-glass" onClick={() => navigate('/work')}>
@@ -315,8 +259,8 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
       {/* Experience & Highlights Split */}
       <section className="band">
         <div className="split-rich-grid">
-          <VelocityTilt className="role-spotlight-card" accent="#3b82f6" maxDeg={3.5}>
-            <span className="eyebrow">02 / CURRENT ROLE</span>
+          <VelocityTilt className="role-spotlight-card" accent="#5eead4" maxDeg={3.5}>
+            <span className="eyebrow">Current role</span>
             <h2 className="band-title-rich">{exp.role}</h2>
             <p className="role-company-line">
               <i className="fa-solid fa-building"></i> {exp.company} • {exp.period} • {exp.location}
@@ -353,18 +297,14 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
         <div className="cta-aurora-card">
           <div className="cta-aurora-mesh" aria-hidden="true" />
           <div className="cta-aurora-content">
-            <span className="eyebrow">03 / NEXT STEP</span>
+            <span className="eyebrow">Contact</span>
             <h2 className="cta-rich-title">
-              Ready to build something <span className="aurora-text">unforgettable</span>?
+              Available for full-stack and AI engineering roles.
             </h2>
             <div className="cta-row-center">
               <MagneticButton className="btn-primary-glow" onClick={() => navigate('/contact')}>
                 <span>Get in Touch</span>
                 <i className="fa-solid fa-arrow-right"></i>
-              </MagneticButton>
-              <MagneticButton className="btn-glass" onClick={onEnterDomain}>
-                <i className="fa-solid fa-infinity"></i>
-                <span>Enter Domain World</span>
               </MagneticButton>
             </div>
           </div>

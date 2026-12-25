@@ -11,7 +11,7 @@ export const recruiterHighlights = [
     title: 'Location & Mobility',
     val: 'Hyderabad, India',
     sub: 'Open to Relocation / Remote',
-    accent: '#8b5cf6'
+    accent: '#0ea5e9'
   },
   {
     icon: 'fa-solid fa-bolt',
@@ -72,7 +72,7 @@ export const keyImpactMetrics = [
     prefix: '',
     label: 'B.Tech CGPA (AI & ML)',
     detail: 'Computer Science specializing in AI & Machine Learning from VNR VJIET.',
-    accent: '#8b5cf6',
+    accent: '#0ea5e9',
     spark: [72, 76, 79, 81, 83, 84, 85]
   }
 ]
@@ -104,7 +104,7 @@ export const skillCategories = [
     title: 'Backend Engineering',
     subtitle: 'Async APIs, transaction safety, and concurrent Python/Node services',
     icon: 'fa-solid fa-server',
-    accent: '#8b5cf6',
+    accent: '#0ea5e9',
     core: [
       'Python',
       'FastAPI',
@@ -192,7 +192,7 @@ export const marqueeTechRow1 = [
   { label: 'Python', icon: 'fa-brands fa-python', color: '#eab308' },
   { label: 'FastAPI', icon: 'fa-solid fa-gauge-high', color: '#10b981' },
   { label: 'LangChain', icon: 'fa-solid fa-link', color: '#22d3ee' },
-  { label: 'OpenAI APIs', icon: 'fa-solid fa-wand-magic-sparkles', color: '#8b5cf6' },
+  { label: 'OpenAI APIs', icon: 'fa-solid fa-wand-magic-sparkles', color: '#0ea5e9' },
   { label: 'Trino', icon: 'fa-solid fa-database', color: '#ec4899' }
 ]
 
@@ -202,7 +202,7 @@ export const marqueeTechRow2 = [
   { label: 'PostgreSQL', icon: 'fa-solid fa-server', color: '#60a5fa' },
   { label: 'Docker', icon: 'fa-brands fa-docker', color: '#0ea5e9' },
   { label: 'WebSockets', icon: 'fa-solid fa-satellite-dish', color: '#f59e0b' },
-  { label: 'Vector Search', icon: 'fa-solid fa-circle-nodes', color: '#a855f7' },
+  { label: 'Vector Search', icon: 'fa-solid fa-circle-nodes', color: '#14b8a6' },
   { label: 'CI/CD', icon: 'fa-solid fa-gears', color: '#f43f5e' },
   { label: 'Linux', icon: 'fa-brands fa-linux', color: '#94a3b8' }
 ]
@@ -245,7 +245,7 @@ export const experiences = [
         id: 'ops',
         project: 'Mobile Application Operations & Analytics Dashboard',
         tag: 'Observability UI',
-        accent: '#8b5cf6',
+        accent: '#0ea5e9',
         metrics: ['Live Telemetry', 'React.js SPA', 'High-Volume'],
         flow: ['App Events', 'Aggregation API', 'Live Stream', 'Ops Dashboard'],
         points: [
@@ -319,8 +319,8 @@ export const projects = [
       'Async high-concurrency pipeline with streaming responses and token budgeting.'
     ],
     tech: ['Python', 'FastAPI', 'LangChain', 'OpenAI APIs', 'Vector Embeddings', 'Docker'],
-    accent: '#3b82f6',
-    gradient: 'linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%)',
+    accent: '#0071e3',
+    gradient: 'linear-gradient(135deg, #005bb5 0%, #0e7490 100%)',
     metrics: ['RAG Engine', 'Streaming']
   },
   {
@@ -352,8 +352,8 @@ export const projects = [
       'Unified request routing and telemetry across internal microservice endpoints.'
     ],
     tech: ['Node.js', 'Express.js', 'JWT', 'Reverse Proxy', 'Security Headers'],
-    accent: '#6366f1',
-    gradient: 'linear-gradient(135deg, #4338ca 0%, #0891b2 100%)',
+    accent: '#0ea5e9',
+    gradient: 'linear-gradient(135deg, #0369a1 0%, #0f766e 100%)',
     metrics: ['Rate Limit', 'Zero-Trust']
   },
   {
@@ -484,8 +484,8 @@ export const projects = [
       'High-throughput WebSocket connection pool with automatic heartbeat and reconnection.'
     ],
     tech: ['Node.js', 'WebSockets', 'Nodemailer', 'Redis/Queues', 'REST API'],
-    accent: '#a855f7',
-    gradient: 'linear-gradient(135deg, #7e22ce 0%, #be185d 100%)',
+    accent: '#67e8f9',
+    gradient: 'linear-gradient(135deg, #0f766e 0%, #0284c7 100%)',
     metrics: ['Retry Queue', 'WS Pool']
   },
   {
@@ -520,6 +520,48 @@ export const projects = [
     accent: '#06b6d4',
     gradient: 'linear-gradient(135deg, #0e7490 0%, #047857 100%)',
     metrics: ['NLP Parser', 'Pydantic']
+  },
+  {
+    id: 9,
+    category: 'web',
+    visualType: 'neural',
+    title: 'FocusFlow — Tasks, Notes & AI Workspace',
+    shortTitle: 'FocusFlow',
+    tag: 'Productivity Web App & Local-First AI',
+    badge: 'Live Build',
+    role: 'Full Stack & UI Engineer',
+    status: 'Active Development',
+    year: '2026',
+    repoUrl: 'https://github.com/Kranthii13/focusflow',
+    demoUrl: null,
+    description:
+      'Local-first productivity web app combining tasks with recurring schedules, rich-text notes, inbox triage, calendar, and a context-aware AI studio.',
+    problem:
+      'Switching between separate todo lists, note editors, calendars, and AI chat windows breaks focus and scatters personal and career planning.',
+    solution:
+      'Built a fast React + Vite workspace with optional LifeFlow microservice sync (Api-Gateway, User, Task, Notes, AI), gliding motion primitives, offline AI fallback, and JSON backup/restore.',
+    architecture: 'React SPA • Optional FastAPI Microservices • Local-First Sync',
+    flow: ['Capture', 'AI Organize', 'Focus Timer', 'Sync / Export'],
+    deliverables: [
+      'Recurring tasks with natural quick-add & Kanban board',
+      'Freeform rich-text notes with color tools & Markdown export',
+      'AI Studio organized across Life, Career, Learning & Goals',
+      'Optional User-Service login with guest local-first mode'
+    ],
+    outcomes: [
+      'Zero-friction guest workspace with one-click JSON backup & restore',
+      'Context-aware AI turns replies directly into notes or scheduled tasks',
+      'Mobile-responsive layout with crisp light/dark themes'
+    ],
+    keyFeatures: [
+      'Tasks cockpit with Daily/Weekdays/Weekly/Monthly recurrence, estimates, and celebration feedback.',
+      'Distraction-free rich-text notes with text & highlight colors, checklists, and Markdown export.',
+      'Multi-thread AI Studio connecting tasks, notes, and learning guides in one place.'
+    ],
+    tech: ['React.js', 'Vite', 'FastAPI', 'REST APIs', 'SSE Streaming'],
+    accent: '#0071e3',
+    gradient: 'linear-gradient(135deg, #0071e3 0%, #0e7490 100%)',
+    metrics: ['Local-First', 'AI Studio']
   }
 ]
 
@@ -540,7 +582,7 @@ export const educations = [
     institution: 'GPT, Hyderabad',
     grade: '8.23 / 10',
     score: 82.3,
-    accent: '#8b5cf6'
+    accent: '#0ea5e9'
   }
 ]
 

@@ -159,8 +159,8 @@ export function ParticlePortrait() {
  */
 const STACK_LAYERS = [
   { name: 'UI & Motion Layer', tech: 'React 18 • Canvas • Physics', color: '#38bdf8' },
-  { name: 'API Gateway', tech: 'Node.js • JWT • Rate Limiter', color: '#818cf8' },
-  { name: 'AI & RAG Engine', tech: 'FastAPI • LangChain • Embeddings', color: '#a855f7' },
+  { name: 'API Gateway', tech: 'Node.js • JWT • Rate Limiter', color: '#0ea5e9' },
+  { name: 'AI & RAG Engine', tech: 'FastAPI • LangChain • Embeddings', color: '#06b6d4' },
   { name: 'Query Federation', tech: 'Trino MPP • Sub-second SQL', color: '#06b6d4' },
   { name: 'Lakehouse Storage', tech: 'Apache Iceberg • ACID Snapshots', color: '#10b981' }
 ]

@@ -107,7 +107,7 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
   return (
     <div className="page-enter">
       <section className="page-hero-band">
-        <span className="eyebrow">WORK / {initialProjects.length} SHIPPED SYSTEMS</span>
+        <span className="eyebrow">Work · {initialProjects.length} shipped systems</span>
         <h1 className="page-title-rich">
           Production <span className="aurora-text">architecture</span> &amp; repositories.
         </h1>
