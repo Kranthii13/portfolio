@@ -12,7 +12,7 @@ import {
 } from '../components/InteractionKit'
 import { ProjectCaseStudyModal } from '../components/ProjectCaseStudyModal'
 import { ProjectVisual } from '../components/ProjectVisual'
-import { captureOrigin, lockBodyScroll, unlockBodyScroll } from '../components/originMotion'
+import { captureOrigin, lockBodyScroll, runCardViewTransition, unlockBodyScroll } from '../components/originMotion'
 import { projects as initialProjects } from '../data/portfolioData'
 
 export function WorkPage({ initialProjectId = null, onCopy }) {
@@ -161,7 +161,11 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
                     style={{ '--card-accent': project.accent, cursor: 'pointer' }}
                     onClick={(e) => {
                       captureOrigin(e.currentTarget)
-                      setSelected(project)
+                      runCardViewTransition({
+                        cardId: project.id,
+                        opening: true,
+                        update: () => setSelected(project)
+                      })
                     }}
                   >
                     <div className="project-banner" style={{ background: project.gradient }}>
@@ -325,7 +329,13 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
         projects={filtered.length > 0 ? filtered : initialProjects}
         isStacked={selected ? selectedIds.includes(selected.id) : false}
         copied={selected ? copiedId === `modal-${selected.id}` : false}
-        onClose={() => setSelected(null)}
+        onClose={() =>
+          runCardViewTransition({
+            cardId: selected?.id,
+            opening: false,
+            update: () => setSelected(null)
+          })
+        }
         onSelectProject={(nextProj) => setSelected(nextProj)}
         onToggleStack={(id, el) => toggleSelect(id, el)}
         onCopyUrl={(e, url, key) => copyRepo(e, url, key)}

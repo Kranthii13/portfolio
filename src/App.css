@@ -2942,31 +2942,47 @@ html.dark,
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
+/* Native View Transitions API — scoped to card↔modal morph only (fast GPU blend) */
+html.kb-card-vt::view-transition-old(root),
+html.kb-card-vt::view-transition-new(root) {
+  animation-duration: 0.2s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  mix-blend-mode: normal;
+}
+html.kb-card-vt::view-transition-group(kb-project-morph) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  overflow: clip;
+  border-radius: 20px;
+}
+html.kb-card-vt::view-transition-old(kb-project-morph),
+html.kb-card-vt::view-transition-new(kb-project-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  mix-blend-mode: normal;
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
 .kb-waapi-origin {
   animation: none !important;
   transition: none !important;
-  will-change: transform, opacity;
 }
-.kb-gpu-plate {
+.kb-icon-blob {
   position: fixed;
-  z-index: 3250;
+  z-index: 0;
   pointer-events: none;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lift, 0 24px 64px rgba(0, 0, 0, 0.38));
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
+  contain: strict;
+  box-shadow: var(--apple-shadow-float, 0 18px 48px rgba(0, 0, 0, 0.28));
+  will-change: left, top, width, height, border-radius, opacity;
 }
-.kb-gpu-ghost,
-.kb-gpu-ghost * {
-  animation: none !important;
-  transition: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
+.cmd-overlay,
+.pcs-backdrop {
+  overscroll-behavior: contain;
 }
-.kb-gpu-ghost {
-  will-change: transform, opacity;
-  contain: layout style paint;
+.cmd-list {
+  overscroll-behavior: contain;
 }
 
 .tp-check {

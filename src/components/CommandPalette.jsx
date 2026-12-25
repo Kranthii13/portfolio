@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { certifications, educations, experiences, skillCategories } from '../data/portfolioData'
-import { lockBodyScroll, playOriginEnter, playOriginExit, unlockBodyScroll } from './originMotion'
+import { fadeBackdrop, lockBodyScroll, playIconBlobEnter, playIconBlobExit, unlockBodyScroll } from './originMotion'
 
 export function CommandPalette({
   isOpen,
@@ -27,13 +27,9 @@ export function CommandPalette({
     } else if (mounted && cardRef.current) {
       if (overlayRef.current) {
         overlayRef.current.style.pointerEvents = 'none'
-        overlayRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 280,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'forwards'
-        })
+        fadeBackdrop(overlayRef.current, 'out', 340)
       }
-      playOriginExit(cardRef.current, '.util-cmd-btn', () => setMounted(false))
+      playIconBlobExit(cardRef.current, '.util-cmd-btn', () => setMounted(false))
     } else {
       setMounted(false)
     }
@@ -43,13 +39,9 @@ export function CommandPalette({
     if (mounted && isOpen && cardRef.current) {
       if (overlayRef.current) {
         overlayRef.current.style.pointerEvents = ''
-        overlayRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 280,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'both'
-        })
+        fadeBackdrop(overlayRef.current, 'in', 280)
       }
-      playOriginEnter(cardRef.current, '.util-cmd-btn', { hideSource: false })
+      playIconBlobEnter(cardRef.current, '.util-cmd-btn')
     }
   }, [mounted, isOpen])
 
@@ -132,14 +124,16 @@ export function CommandPalette({
   }, [commands, query])
 
   useEffect(() => {
+    if (!mounted) return
+    lockBodyScroll()
+    return () => unlockBodyScroll()
+  }, [mounted])
+
+  useEffect(() => {
     if (!isOpen) return
     setQuery('')
     setActiveIndex(0)
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
-    lockBodyScroll()
-    return () => {
-      unlockBodyScroll()
-    }
   }, [isOpen])
 
   useEffect(() => {

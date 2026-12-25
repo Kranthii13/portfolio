@@ -8,7 +8,7 @@ import {
 } from '../components/MotionPrimitives'
 import { ProjectVisual } from '../components/ProjectVisual'
 import { ProjectCaseStudyModal } from '../components/ProjectCaseStudyModal'
-import { captureOrigin } from '../components/originMotion'
+import { captureOrigin, runCardViewTransition } from '../components/originMotion'
 import {
   experiences,
   keyImpactMetrics,
@@ -234,7 +234,11 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette, onCopy }) {
               onReorder={handleReorderFeatured}
               onClick={(cardEl) => {
                 if (cardEl) captureOrigin(cardEl)
-                setSelectedProject(proj)
+                runCardViewTransition({
+                  cardId: proj.id,
+                  opening: true,
+                  update: () => setSelectedProject(proj)
+                })
               }}
             >
               <div className="project-banner" style={{ background: proj.gradient }}>
@@ -320,7 +324,13 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette, onCopy }) {
       <ProjectCaseStudyModal
         project={selectedProject}
         projects={featuredOrder}
-        onClose={() => setSelectedProject(null)}
+        onClose={() =>
+          runCardViewTransition({
+            cardId: selectedProject?.id,
+            opening: false,
+            update: () => setSelectedProject(null)
+          })
+        }
         onSelectProject={(nextProj) => setSelectedProject(nextProj)}
         onCopyUrl={(_e, url) => {
           navigator.clipboard?.writeText(url)
