@@ -52,6 +52,7 @@ import { ContactPage } from './pages/ContactPage'
 import { AnimeExplorableWorld } from './components/AnimeExplorableWorld'
 import { DomainMultiverse } from './components/DomainMultiverse'
 import { projects } from './data/portfolioData'
+import { SITE_LINKS } from './config/env'
 
 const VALID_ROUTES = ['/', '/work', '/experience', '/capabilities', '/contact']
 
@@ -95,6 +96,12 @@ function App() {
       return true
     } catch { return true }
   })
+  const [gridCols, setGridCols] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('kb-grid-cols'))
+      return saved === 2 ? 2 : 3
+    } catch { return 3 }
+  })
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
@@ -104,6 +111,12 @@ function App() {
       localStorage.setItem('kb-mode', isDark ? 'dark' : 'light')
     } catch {}
   }, [isDark, theme])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kb-grid-cols', String(gridCols))
+    } catch {}
+  }, [gridCols])
 
   const handleSelectTheme = useCallback((nextId, originEl) => {
     const meta = COLOR_THEMES.find((t) => t.id === nextId) || COLOR_THEMES[0]
@@ -138,7 +151,7 @@ function App() {
   }, [])
 
   const handleCopyEmail = useCallback(() => {
-    navigator.clipboard?.writeText('kranthikumarss28@gmail.com')
+    navigator.clipboard?.writeText(SITE_LINKS.email)
     showToast('Email copied to clipboard')
   }, [showToast])
 
@@ -257,6 +270,8 @@ function App() {
             navigate={navigate}
             isDark={isDark}
             theme={theme}
+            gridCols={gridCols}
+            onChangeGridCols={setGridCols}
             onSelectTheme={handleSelectTheme}
             onToggleThemeWipe={handleToggleThemeWipe}
             onEnterDomain={() => setIsDomainMode(true)}
@@ -288,13 +303,18 @@ function App() {
                     {route === '/' && (
                       <HomePage
                         navigate={navigate}
+                        gridCols={gridCols}
                         onEnterDomain={() => setIsDomainMode(true)}
                         onOpenPalette={() => setIsPaletteOpen(true)}
                         onCopy={showToast}
                       />
                     )}
                     {route === '/work' && (
-                      <WorkPage initialProjectId={targetProjectId} onCopy={showToast} />
+                      <WorkPage
+                        initialProjectId={targetProjectId}
+                        gridCols={gridCols}
+                        onCopy={showToast}
+                      />
                     )}
                     {route === '/experience' && <ExperiencePage navigate={navigate} />}
                     {route === '/capabilities' && <CapabilitiesPage navigate={navigate} />}

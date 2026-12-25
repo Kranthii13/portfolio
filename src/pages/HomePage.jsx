@@ -80,7 +80,7 @@ GROUP BY 1 ORDER BY p50 ASC;
   }
 ]
 
-export function HomePage({ navigate, onEnterDomain, onOpenPalette, onCopy }) {
+export function HomePage({ navigate, gridCols = 3, onEnterDomain, onOpenPalette, onCopy }) {
   const [activeTab, setActiveTab] = useState('rag')
   const [featuredOrder, setFeaturedOrder] = useState(() => projects.slice(0, 3))
   const [selectedProject, setSelectedProject] = useState(null)
@@ -223,7 +223,7 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette, onCopy }) {
           </MagneticButton>
         </div>
 
-        <div className="featured-drag-grid">
+        <div className={`featured-drag-grid cols-${gridCols}`}>
           {featuredOrder.map((proj) => (
             <DragLift
               key={proj.id}

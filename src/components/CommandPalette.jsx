@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { certifications, educations, experiences, skillCategories } from '../data/portfolioData'
+import { SITE_LINKS } from '../config/env'
 import { fadeBackdrop, lockBodyScroll, playIconBlobEnter, playIconBlobExit, unlockBodyScroll } from './originMotion'
 
 export function CommandPalette({
@@ -55,10 +56,10 @@ export function CommandPalette({
       { id: 'r-portal', group: 'Pages', icon: 'fa-solid fa-compass', label: 'Interactive Lab', keywords: 'portal gateway effects lab', action: onOpenPortal },
       { id: 'act-resume', group: 'Actions', icon: 'fa-solid fa-file-arrow-down', label: 'Download Resume (PDF)', keywords: 'cv pdf download', action: () => { const a = document.createElement('a'); a.href = '/Kranthi_Bachali_Resume.pdf'; a.download = 'Kranthi_Bachali_Resume.pdf'; document.body.appendChild(a); a.click(); a.remove() } },
       { id: 'act-theme', group: 'Actions', icon: isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon', label: `Switch to ${isDark ? 'Light' : 'Dark'} Mode`, keywords: 'theme appearance color mode', action: onToggleTheme },
-      { id: 'act-email', group: 'Actions', icon: 'fa-regular fa-copy', label: 'Copy Email Address', keywords: 'gmail kranthikumarss28@gmail.com', action: onCopyEmail },
+      { id: 'act-email', group: 'Actions', icon: 'fa-regular fa-copy', label: 'Copy Email Address', keywords: `gmail ${SITE_LINKS.email}`, action: onCopyEmail },
       { id: 'act-domain', group: 'Actions', icon: 'fa-solid fa-infinity', label: 'Open Domain World', keywords: 'anime multiverse arena game', action: onEnterDomain },
-      { id: 'ext-gh', group: 'External', icon: 'fa-brands fa-github', label: 'GitHub (@Kranthii13)', keywords: 'code profile repos', action: () => window.open('https://github.com/Kranthii13', '_blank', 'noopener,noreferrer') },
-      { id: 'ext-li', group: 'External', icon: 'fa-brands fa-linkedin', label: 'LinkedIn', keywords: 'profile social connect', action: () => window.open('https://linkedin.com/in/kranthi-bachali13', '_blank', 'noopener,noreferrer') }
+      { id: 'ext-gh', group: 'External', icon: 'fa-brands fa-github', label: 'GitHub (@Kranthii13)', keywords: 'code profile repos', action: () => window.open(SITE_LINKS.github, '_blank', 'noopener,noreferrer') },
+      { id: 'ext-li', group: 'External', icon: 'fa-brands fa-linkedin', label: 'LinkedIn', keywords: 'profile social connect', action: () => window.open(SITE_LINKS.linkedin, '_blank', 'noopener,noreferrer') }
     ]
 
     const projectItems = projects.map((p) => ({

@@ -18,7 +18,7 @@ export const EXTRA_THEMES = [
 
 export const COLOR_THEMES = [PRIMARY_THEME, ...EXTRA_THEMES]
 
-export function ThemePicker({ theme, onSelect }) {
+export function ThemePicker({ theme, onSelect, gridCols = 3, onChangeGridCols }) {
   const [open, setOpen] = useState(false)
   const [showMore, setShowMore] = useState(false)
   const wrapRef = useRef(null)
@@ -112,6 +112,28 @@ export function ThemePicker({ theme, onSelect }) {
                 {theme === t.id && <i className="fa-solid fa-check tp-check"></i>}
               </button>
             ))}
+          </div>
+        )}
+
+        {onChangeGridCols && (
+          <div className="tp-layout-section">
+            <span className="tp-head tp-head-sub">Cards per row</span>
+            <div className="tp-cols-row" role="group" aria-label="Cards per row">
+              {[2, 3].map((cols) => (
+                <button
+                  key={cols}
+                  type="button"
+                  className={`tp-col-btn ${gridCols === cols ? 'active' : ''}`}
+                  aria-pressed={gridCols === cols}
+                  onClick={() => onChangeGridCols(cols)}
+                >
+                  <span className={`vc-mini-grid cols-${cols}`} aria-hidden="true">
+                    {Array.from({ length: cols }).map((_, idx) => <span key={idx} />)}
+                  </span>
+                  <span>{cols} / row</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

@@ -15,7 +15,7 @@ import { ProjectVisual } from '../components/ProjectVisual'
 import { captureOrigin, lockBodyScroll, runCardViewTransition, unlockBodyScroll } from '../components/originMotion'
 import { projects as initialProjects } from '../data/portfolioData'
 
-export function WorkPage({ initialProjectId = null, onCopy }) {
+export function WorkPage({ initialProjectId = null, gridCols = 3, onCopy }) {
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState([])
@@ -142,7 +142,7 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
             }}
           />
         ) : (
-          <div className="projects-full-grid" key={`${filter}-${query}`}>
+          <div className={`projects-full-grid cols-${gridCols}`} key={`${filter}-${query}`}>
             {filtered.map((project) => {
               const isSelected = selectedIds.includes(project.id)
               return (
@@ -237,15 +237,29 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
                         <span className="inspect-link" style={{ color: project.accent }}>
                           Inspect Specs <i className="fa-solid fa-arrow-up-right-from-square"></i>
                         </span>
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="repo-text-link"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <i className="fa-brands fa-github"></i> Source
-                        </a>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+                          {project.demoUrl && (
+                            <a
+                              href={project.demoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="repo-text-link"
+                              style={{ color: project.accent }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <i className="fa-solid fa-arrow-up-right-from-square"></i> Live
+                            </a>
+                          )}
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="repo-text-link"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <i className="fa-brands fa-github"></i> Source
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </article>

@@ -1,3 +1,5 @@
+import { SITE_LINKS } from '../config/env'
+
 export function Footer({ navigate, onEnterDomain, onOpenPortal }) {
   return (
     <footer className="rich-footer">
@@ -23,9 +25,9 @@ export function Footer({ navigate, onEnterDomain, onOpenPortal }) {
 
         <div className="footer-col-links">
           <span className="footer-label">Connect</span>
-          <a href="https://github.com/Kranthii13" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://linkedin.com/in/kranthi-bachali13" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="mailto:kranthikumarss28@gmail.com">Email ↗</a>
+          <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href={SITE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href={`mailto:${SITE_LINKS.email}`}>Email ↗</a>
           {onOpenPortal && <button type="button" onClick={onOpenPortal}>Interactive Lab ↗</button>}
           <button type="button" onClick={onEnterDomain}>Domain World ↗</button>
         </div>

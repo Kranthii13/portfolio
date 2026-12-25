@@ -1,3 +1,5 @@
+import { PROJECT_URLS } from '../config/env'
+
 export const recruiterHighlights = [
   {
     icon: 'fa-solid fa-briefcase',
@@ -268,8 +270,8 @@ export const projects = [
     role: 'Lead Frontend Engineer',
     status: 'Active Development',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/LifeFlow-FE',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.lifeflow.repo,
+    demoUrl: PROJECT_URLS.lifeflow.demo,
     description:
       'Real-time emergency blood coordination web app connecting hospitals and donors with live geolocation dispatch and inventory telemetry.',
     problem:
@@ -301,8 +303,8 @@ export const projects = [
     role: 'AI & Backend Engineer',
     status: 'Core Service',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/AI-Service',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.aiService.repo,
+    demoUrl: PROJECT_URLS.aiService.demo,
     description:
       'Async FastAPI microservice powering semantic vector search, autonomous query-planning agents, and token-budgeted streaming LLM output.',
     problem:
@@ -334,8 +336,8 @@ export const projects = [
     role: 'Backend Systems Engineer',
     status: 'Production Pattern',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/Api-Gateway',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.apiGateway.repo,
+    demoUrl: PROJECT_URLS.apiGateway.demo,
     description:
       'Stateless reverse proxy gateway enforcing JWT auth context injection, dynamic token-bucket rate limiting, and unified telemetry.',
     problem:
@@ -367,8 +369,8 @@ export const projects = [
     role: 'Backend Engineer',
     status: 'Production Pattern',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/User-Service',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.userService.repo,
+    demoUrl: PROJECT_URLS.userService.demo,
     description:
       'Granular RBAC identity service with salted Bcrypt credentials, refresh token rotation, and strictly validated REST contracts.',
     problem:
@@ -400,8 +402,8 @@ export const projects = [
     role: 'Backend & Data Engineer',
     status: 'Production Pattern',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/Finance-Service',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.financeService.repo,
+    demoUrl: PROJECT_URLS.financeService.demo,
     description:
       'Strict double-entry accounting ledger built on ACID transactions, idempotent webhook processing, and immutable audit trails.',
     problem:
@@ -433,8 +435,8 @@ export const projects = [
     role: 'Frontend Engineer & Designer',
     status: 'Shipped UI',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/Finance-pro-dashboard',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.financeDashboard.repo,
+    demoUrl: PROJECT_URLS.financeDashboard.demo,
     description:
       'Responsive financial telemetry console with live forecasting curves, burn-rate analytics, filtering, CSV export, and adaptive themes.',
     problem:
@@ -466,8 +468,8 @@ export const projects = [
     role: 'Backend Engineer',
     status: 'Production Pattern',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/Communication-Service',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.communicationService.repo,
+    demoUrl: PROJECT_URLS.communicationService.demo,
     description:
       'Multi-channel notification hub combining WebSocket connection pools, email/push dispatch, and exponential-backoff worker queues.',
     problem:
@@ -499,8 +501,8 @@ export const projects = [
     role: 'Data & Python Engineer',
     status: 'Core Pipeline',
     year: '2025',
-    repoUrl: 'https://github.com/Kranthii13/data-extraction-service',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.dataExtraction.repo,
+    demoUrl: PROJECT_URLS.dataExtraction.demo,
     description:
       'High-throughput ETL service parsing unstructured documents into Pydantic-validated relational records for downstream analytics.',
     problem:
@@ -532,8 +534,8 @@ export const projects = [
     role: 'Full Stack & UI Engineer',
     status: 'Active Development',
     year: '2026',
-    repoUrl: 'https://github.com/Kranthii13/focusflow',
-    demoUrl: null,
+    repoUrl: PROJECT_URLS.focusflow.repo,
+    demoUrl: PROJECT_URLS.focusflow.demo,
     description:
       'Local-first productivity web app combining tasks with recurring schedules, rich-text notes, inbox triage, calendar, and a context-aware AI studio.',
     problem:

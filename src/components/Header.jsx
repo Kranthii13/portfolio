@@ -19,6 +19,8 @@ export function Header({
   navigate,
   isDark,
   theme,
+  gridCols = 3,
+  onChangeGridCols,
   onSelectTheme,
   onToggleThemeWipe,
   onEnterDomain,
@@ -89,7 +91,12 @@ export function Header({
               <kbd>⌘K</kbd>
             </button>
 
-            <ThemePicker theme={theme} onSelect={onSelectTheme} />
+            <ThemePicker
+              theme={theme}
+              onSelect={onSelectTheme}
+              gridCols={gridCols}
+              onChangeGridCols={onChangeGridCols}
+            />
 
             <ToggleSquash
               checked={isDark}

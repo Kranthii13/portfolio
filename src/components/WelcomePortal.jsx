@@ -13,10 +13,10 @@ import {
   SplitFlapText
 } from './wow/WowEffectsA'
 import { ParticlePortrait } from './wow/WowEffectsB'
+import { PROJECT_URLS } from '../config/env'
 import './wow/WowEffects.css'
 
-// Replace with your live deployed URLs anytime
-const LIFEFLOW_URL = 'https://github.com/Kranthii13/LifeFlow-FE'
+const LIFEFLOW_URL = PROJECT_URLS.lifeflow.demo || PROJECT_URLS.lifeflow.repo
 
 const PORTAL_DESTINATIONS = [
   {

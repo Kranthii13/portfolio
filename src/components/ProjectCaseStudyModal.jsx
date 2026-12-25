@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GlidingTabs, MagneticButton } from './MotionPrimitives'
-import { ConnectedProgress, rubberBand } from './InteractionKit'
+import { rubberBand } from './InteractionKit'
 import { ProjectVisual } from './ProjectVisual'
 import { lockBodyScroll, unlockBodyScroll } from './originMotion'
 
@@ -324,12 +324,18 @@ export function ProjectCaseStudyModal({
               {flowSteps.length > 0 && (
                 <div className="pcs-flow-box">
                   <span className="pcs-label">System Pipeline Flow</span>
-                  <div className="pcs-flow-wrap">
-                    <ConnectedProgress
-                      steps={flowSteps}
-                      activeIndex={flowSteps.length - 1}
-                      ariaLabel={`${project.shortTitle} system flow`}
-                    />
+                  <div className="pipe-h-list" style={{ '--pipe-accent': project.accent }}>
+                    {flowSteps.map((step, i) => (
+                      <div key={step.id} className="pipe-h-item">
+                        <span className="pipe-h-chip">
+                          <span className="pipe-h-dot" aria-hidden="true" />
+                          <span>{step.label}</span>
+                        </span>
+                        {i < flowSteps.length - 1 && (
+                          <i className="fa-solid fa-chevron-right pipe-h-arrow" aria-hidden="true"></i>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}

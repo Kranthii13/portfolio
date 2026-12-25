@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { VelocityTilt } from '../components/MotionPrimitives'
 import {
-  ConnectedProgress,
   HoldToConfirmButton,
   spawnParticleBurst
 } from '../components/InteractionKit'
 
-const EMAIL = 'kranthikumarss28@gmail.com'
+import { SITE_LINKS } from '../config/env'
+
+const EMAIL = SITE_LINKS.email
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export function ContactPage({ onCopy }) {
@@ -15,20 +16,12 @@ export function ContactPage({ onCopy }) {
   const [sent, setSent] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  // 04. Real-time validation state
   const nameValid = form.name.trim().length >= 2
   const emailValid = EMAIL_RE.test(form.email.trim())
   const msgLen = form.message.trim().length
   const msgValid = msgLen >= 12
-  const allValid = nameValid && emailValid && msgValid
-
-  const readyStep = useMemo(() => {
-    if (sent) return 3
-    if (allValid) return 3
-    if (nameValid && emailValid) return 2
-    if (nameValid) return 1
-    return 0
-  }, [allValid, emailValid, nameValid, sent])
+  const validCount = [nameValid, emailValid, msgValid].filter(Boolean).length
+  const allValid = validCount === 3
 
   const handleCopy = (e) => {
     navigator.clipboard?.writeText(EMAIL)
@@ -50,143 +43,146 @@ export function ContactPage({ onCopy }) {
 
   return (
     <div className="page-enter">
-      <section className="page-hero-band">
-        <span className="eyebrow">CONTACT / OPEN FOR ROLES</span>
-        <h1 className="page-title-rich">
-          Let&apos;s build something <span className="aurora-text">extraordinary</span>.
-        </h1>
-        <p className="page-subtitle-rich">
-          Open to Full Stack, AI Systems, and Data Platform engineering opportunities in Hyderabad, Bengaluru, or remote.
-        </p>
+      <section className="page-hero-band contact-hero-compact">
+        <span className="eyebrow">CONTACT · OPEN FOR ROLES</span>
+        <div className="contact-hero-row">
+          <div>
+            <h1 className="page-title-rich contact-page-title">
+              Let&apos;s build something <span className="aurora-text">extraordinary</span>.
+            </h1>
+            <p className="page-subtitle-rich contact-page-sub">
+              Full Stack, AI Systems &amp; Data Platform engineering · Hyderabad, Bengaluru, or remote.
+            </p>
+          </div>
+          <span className="bh-live-tag contact-avail-top">
+            <span className="pulse-live" /> Immediate – 30 Days
+          </span>
+        </div>
       </section>
 
-      <section className="band band-tight-top">
-        <div className="contact-rich-grid">
-          <VelocityTilt className="contact-info-card" accent="var(--accent)" maxDeg={3.5}>
-            <div className="contact-row">
-              <span className="mono-dim">DIRECT EMAIL</span>
-              <div className="contact-row-val">
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-                <button type="button" className="mini-pill-btn" onClick={handleCopy}>
-                  {copied ? 'Copied ✓' : 'Copy'}
-                </button>
+      <section className="band band-tight-top contact-band-compact">
+        <div className="contact-rich-grid contact-grid-compact">
+          {/* Compact Direct Info Card */}
+          <VelocityTilt className="contact-info-card contact-info-compact" accent="var(--accent)" maxDeg={3}>
+            <div className="c-info-head">
+              <span className="mono-dim">DIRECT CHANNELS</span>
+            </div>
+
+            <div className="contact-row c-row-compact">
+              <span className="c-row-icon" aria-hidden="true"><i className="fa-regular fa-envelope"></i></span>
+              <div className="c-row-body">
+                <span className="c-row-label">Email</span>
+                <div className="contact-row-val c-row-val-compact">
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                  <button type="button" className="mini-pill-btn" onClick={handleCopy}>
+                    {copied ? 'Copied ✓' : 'Copy'}
+                  </button>
+                </div>
               </div>
             </div>
-            <div className="contact-row">
-              <span className="mono-dim">PHONE</span>
-              <div className="contact-row-val">
-                <a href="tel:+916304273921">+91 6304273921</a>
+
+            <div className="contact-row c-row-compact">
+              <span className="c-row-icon" aria-hidden="true"><i className="fa-solid fa-phone"></i></span>
+              <div className="c-row-body">
+                <span className="c-row-label">Phone</span>
+                <div className="contact-row-val c-row-val-compact">
+                  <a href={`tel:${SITE_LINKS.phoneHref}`}>{SITE_LINKS.phone}</a>
+                </div>
               </div>
             </div>
-            <div className="contact-row">
-              <span className="mono-dim">LOCATION</span>
-              <div className="contact-row-val">Hyderabad, India • Open to Relocation / Remote</div>
-            </div>
-            <div className="contact-row">
-              <span className="mono-dim">AVAILABILITY</span>
-              <div className="contact-row-val">
-                <span className="bh-live-tag"><span className="pulse-live" /> Immediate to 30 Days</span>
+
+            <div className="contact-row c-row-compact" style={{ borderBottom: 'none' }}>
+              <span className="c-row-icon" aria-hidden="true"><i className="fa-solid fa-location-dot"></i></span>
+              <div className="c-row-body">
+                <span className="c-row-label">Location</span>
+                <div className="contact-row-val c-row-val-compact">
+                  <span>Hyderabad, India · Open to relocate / remote</span>
+                </div>
               </div>
             </div>
-            <div className="contact-row" style={{ borderBottom: 'none', paddingBottom: 0 }}>
-              <span className="mono-dim">SOCIALS</span>
-              <div className="social-row">
-                <a href="https://github.com/Kranthii13" target="_blank" rel="noopener noreferrer" className="social-chip">
-                  <i className="fa-brands fa-github"></i> GitHub
-                </a>
-                <a href="https://linkedin.com/in/kranthi-bachali13" target="_blank" rel="noopener noreferrer" className="social-chip">
-                  <i className="fa-brands fa-linkedin"></i> LinkedIn
-                </a>
-              </div>
+
+            <div className="c-socials-compact">
+              <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer" className="social-chip c-social-btn">
+                <i className="fa-brands fa-github"></i> GitHub
+              </a>
+              <a href={SITE_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="social-chip c-social-btn">
+                <i className="fa-brands fa-linkedin"></i> LinkedIn
+              </a>
+              <a href={SITE_LINKS.resumePath} download="Kranthi_Bachali_Resume.pdf" className="social-chip c-social-btn">
+                <i className="fa-solid fa-file-arrow-down"></i> Resume
+              </a>
             </div>
           </VelocityTilt>
 
+          {/* Compact Inquiry Form */}
           <form
-            className="contact-form-rich"
+            className="contact-form-rich contact-form-compact"
             onSubmit={(e) => {
               e.preventDefault()
               setTouched({ name: true, email: true, message: true })
             }}
           >
-            {/* 02. Connected Progress Indicator for inquiry readiness */}
-            <ConnectedProgress
-              steps={[
-                { id: 'name', label: 'Name' },
-                { id: 'email', label: 'Email' },
-                { id: 'message', label: 'Message' },
-                { id: 'ready', label: 'Ready' }
-              ]}
-              activeIndex={readyStep}
-              ariaLabel="Inquiry readiness"
-            />
-
-            {/* Name */}
-            <div className="form-field">
-              <div className="field-head-row">
-                <label htmlFor="c-name">Name</label>
-                <span className={`field-status ${nameValid ? 'is-valid' : touched.name ? 'is-error' : 'is-idle'}`}>
-                  {nameValid ? (
-                    <><i className="fa-solid fa-circle-check"></i> Looks good</>
-                  ) : touched.name ? (
-                    <><i className="fa-solid fa-circle-exclamation"></i> Min 2 characters</>
-                  ) : (
-                    'Required'
-                  )}
-                </span>
-              </div>
-              <input
-                id="c-name"
-                type="text"
-                required
-                placeholder="Your name"
-                className={nameValid ? 'is-valid' : touched.name ? 'is-error' : ''}
-                value={form.name}
-                onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
+            <div className="c-form-head">
+              <span className="c-form-title">Send a message</span>
+              <span className={`c-ready-pill ${allValid ? 'is-ready' : ''}`}>
+                {allValid ? (
+                  <><i className="fa-solid fa-circle-check"></i> Ready</>
+                ) : (
+                  `${validCount} / 3 complete`
+                )}
+              </span>
             </div>
 
-            {/* Email */}
-            <div className="form-field">
-              <div className="field-head-row">
-                <label htmlFor="c-email">Email</label>
-                <span className={`field-status ${emailValid ? 'is-valid' : touched.email && form.email ? 'is-error' : 'is-idle'}`}>
-                  {emailValid ? (
-                    <><i className="fa-solid fa-circle-check"></i> Valid email</>
-                  ) : touched.email && form.email ? (
-                    <><i className="fa-solid fa-circle-exclamation"></i> Enter a valid address</>
-                  ) : (
-                    'Required'
-                  )}
-                </span>
+            <div className="c-fields-2col">
+              <div className="form-field c-field-compact">
+                <div className="field-head-row">
+                  <label htmlFor="c-name">Name</label>
+                  <span className={`field-status ${nameValid ? 'is-valid' : touched.name ? 'is-error' : 'is-idle'}`}>
+                    {nameValid ? <i className="fa-solid fa-circle-check"></i> : touched.name ? 'Min 2' : 'Req'}
+                  </span>
+                </div>
+                <input
+                  id="c-name"
+                  type="text"
+                  required
+                  placeholder="Your name"
+                  className={nameValid ? 'is-valid' : touched.name ? 'is-error' : ''}
+                  value={form.name}
+                  onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
               </div>
-              <input
-                id="c-email"
-                type="email"
-                required
-                placeholder="you@company.com"
-                className={emailValid ? 'is-valid' : touched.email && form.email ? 'is-error' : ''}
-                value={form.email}
-                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
+
+              <div className="form-field c-field-compact">
+                <div className="field-head-row">
+                  <label htmlFor="c-email">Email</label>
+                  <span className={`field-status ${emailValid ? 'is-valid' : touched.email && form.email ? 'is-error' : 'is-idle'}`}>
+                    {emailValid ? <i className="fa-solid fa-circle-check"></i> : touched.email && form.email ? 'Invalid' : 'Req'}
+                  </span>
+                </div>
+                <input
+                  id="c-email"
+                  type="email"
+                  required
+                  placeholder="you@company.com"
+                  className={emailValid ? 'is-valid' : touched.email && form.email ? 'is-error' : ''}
+                  value={form.email}
+                  onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </div>
             </div>
 
-            {/* Message + live length meter */}
-            <div className="form-field">
+            <div className="form-field c-field-compact">
               <div className="field-head-row">
                 <label htmlFor="c-msg">Message</label>
                 <span className={`field-status ${msgValid ? 'is-valid' : touched.message && msgLen > 0 ? 'is-error' : 'is-idle'}`}>
-                  {msgValid ? (
-                    <><i className="fa-solid fa-circle-check"></i> {msgLen} chars</>
-                  ) : (
-                    `${msgLen} / 12 min`
-                  )}
+                  {msgValid ? <><i className="fa-solid fa-circle-check"></i> {msgLen}</> : `${msgLen} / 12`}
                 </span>
               </div>
               <textarea
                 id="c-msg"
-                rows={4}
+                rows={3}
                 required
                 placeholder="Tell me about the role, team, or project..."
                 className={msgValid ? 'is-valid' : touched.message && msgLen > 0 ? 'is-error' : ''}
@@ -202,19 +198,18 @@ export function ContactPage({ onCopy }) {
               </div>
             </div>
 
-            {/* 07. Hold-to-Confirm Submit */}
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div className="c-form-actions">
               <HoldToConfirmButton
-                label={allValid ? 'Hold to Send Inquiry' : 'Complete fields to send'}
-                holdingLabel="Keep holding to send…"
-                doneLabel="Launching Email Client"
-                duration={900}
+                label={allValid ? 'Hold to Send' : 'Complete fields to send'}
+                holdingLabel="Keep holding…"
+                doneLabel="Opening Email"
+                duration={750}
                 disabled={!allValid}
                 icon="fa-solid fa-paper-plane"
                 onConfirm={launchInquiry}
               />
               {allValid && !sent && (
-                <span className="mono-dim">Press &amp; hold (or hold Space)</span>
+                <span className="mono-dim" style={{ fontSize: 11 }}>Hold or press Space</span>
               )}
             </div>
           </form>

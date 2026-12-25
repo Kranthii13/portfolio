@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import confetti from 'canvas-confetti'
 import { SpotlightCard } from './SpotlightCard'
+import { SITE_LINKS } from '../config/env'
 
-const EMAIL = 'kranthikumarss28@gmail.com'
+const EMAIL = SITE_LINKS.email
 
 export function ContactSection({ onCopyEmail }) {
   const [copied, setCopied] = useState(false)
@@ -55,15 +56,15 @@ export function ContactSection({ onCopyEmail }) {
                 <i className={copied ? 'fa-solid fa-check' : 'fa-regular fa-copy'}></i>
                 <span>{copied ? 'Email Copied!' : EMAIL}</span>
               </button>
-              <a href="tel:+916304273921" className="btn-glass">
+              <a href={`tel:${SITE_LINKS.phoneHref}`} className="btn-glass">
                 <i className="fa-solid fa-phone"></i>
-                <span>+91 6304273921</span>
+                <span>{SITE_LINKS.phone}</span>
               </a>
             </div>
 
             <div className="social-row">
               <a
-                href="https://github.com/Kranthii13"
+                href={SITE_LINKS.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-chip"
@@ -72,7 +73,7 @@ export function ContactSection({ onCopyEmail }) {
                 <span>GitHub (@Kranthii13)</span>
               </a>
               <a
-                href="https://linkedin.com/in/kranthi-bachali13"
+                href={SITE_LINKS.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-chip"
