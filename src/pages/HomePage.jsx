@@ -7,6 +7,8 @@ import {
   VelocityTilt
 } from '../components/MotionPrimitives'
 import { ProjectVisual } from '../components/ProjectVisual'
+import { ProjectCaseStudyModal } from '../components/ProjectCaseStudyModal'
+import { captureOrigin } from '../components/originMotion'
 import {
   experiences,
   keyImpactMetrics,
@@ -78,9 +80,10 @@ GROUP BY 1 ORDER BY p50 ASC;
   }
 ]
 
-export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
+export function HomePage({ navigate, onEnterDomain, onOpenPalette, onCopy }) {
   const [activeTab, setActiveTab] = useState('rag')
   const [featuredOrder, setFeaturedOrder] = useState(() => projects.slice(0, 3))
+  const [selectedProject, setSelectedProject] = useState(null)
   const pausedRef = useRef(false)
   const exp = experiences[0]
 
@@ -225,10 +228,14 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
             <DragLift
               key={proj.id}
               dragId={proj.id}
+              data-project-card-id={proj.id}
               accent={proj.accent}
               className="project-glass-card"
               onReorder={handleReorderFeatured}
-              onClick={() => navigate('/work', { projectId: proj.id })}
+              onClick={(cardEl) => {
+                if (cardEl) captureOrigin(cardEl)
+                setSelectedProject(proj)
+              }}
             >
               <div className="project-banner" style={{ background: proj.gradient }}>
                 <div className="project-banner-noise" aria-hidden="true" />
@@ -310,6 +317,16 @@ export function HomePage({ navigate, onEnterDomain, onOpenPalette }) {
           </div>
         </div>
       </section>
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        projects={featuredOrder}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={(nextProj) => setSelectedProject(nextProj)}
+        onCopyUrl={(_e, url) => {
+          navigator.clipboard?.writeText(url)
+          onCopy?.('Repository URL copied')
+        }}
+      />
     </div>
   )
 }

@@ -809,7 +809,6 @@
   align-items: center;
   justify-content: center;
   padding: clamp(12px, 3vh, 32px) clamp(12px, 3vw, 28px);
-  animation: fadeIn 0.16s ease;
 }
 
 .pcs-modal {
@@ -823,7 +822,6 @@
   border: 1px solid var(--border-strong);
   background: var(--bg-surface-solid);
   box-shadow: var(--shadow-lift);
-  animation: pcsPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes pcsPopIn {

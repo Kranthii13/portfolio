@@ -12,6 +12,7 @@ import {
 } from '../components/InteractionKit'
 import { ProjectCaseStudyModal } from '../components/ProjectCaseStudyModal'
 import { ProjectVisual } from '../components/ProjectVisual'
+import { captureOrigin, lockBodyScroll, unlockBodyScroll } from '../components/originMotion'
 import { projects as initialProjects } from '../data/portfolioData'
 
 export function WorkPage({ initialProjectId = null, onCopy }) {
@@ -33,17 +34,13 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
 
   useEffect(() => {
     if (!showCompare) return
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-    document.body.dataset.modalOpen = 'true'
+    lockBodyScroll()
     const onKey = (e) => {
       if (e.key === 'Escape') setShowCompare(false)
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = ''
-      document.documentElement.style.overflow = ''
-      delete document.body.dataset.modalOpen
+      unlockBodyScroll()
       window.removeEventListener('keydown', onKey)
     }
   }, [showCompare])
@@ -159,9 +156,13 @@ export function WorkPage({ initialProjectId = null, onCopy }) {
                   onSwipeLeft={() => copyRepo(null, project.repoUrl, project.id)}
                 >
                   <article
+                    data-project-card-id={project.id}
                     className={`spotlight-card project-glass-card ${isSelected ? 'is-selected' : ''}`}
                     style={{ '--card-accent': project.accent, cursor: 'pointer' }}
-                    onClick={() => setSelected(project)}
+                    onClick={(e) => {
+                      captureOrigin(e.currentTarget)
+                      setSelected(project)
+                    }}
                   >
                     <div className="project-banner" style={{ background: project.gradient }}>
                       <div className="project-banner-noise" aria-hidden="true" />

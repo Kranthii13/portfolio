@@ -288,7 +288,8 @@ export function DragLift({
   dragId,
   onClick,
   onReorder,
-  style = {}
+  style = {},
+  ...props
 }) {
   const ref = useRef(null)
   const dragRef = useRef({
@@ -359,7 +360,7 @@ export function DragLift({
     el.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
 
     if (!wasMoved && onClick) {
-      onClick()
+      onClick(el)
     }
   }
 
@@ -369,6 +370,7 @@ export function DragLift({
       data-drag-id={dragId}
       className={`spotlight-card drag-lift-card ${className}`}
       style={{ '--card-accent': accent, ...style }}
+      {...props}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finishDrag}
@@ -513,7 +515,7 @@ export function SearchExpand({
 
   const openSearch = () => {
     setOpen(true)
-    setTimeout(() => inputRef.current?.focus(), 60)
+    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60)
   }
 
   return (
@@ -551,7 +553,7 @@ export function SearchExpand({
           onMouseDown={(e) => {
             e.preventDefault()
             onChange('')
-            inputRef.current?.focus()
+            inputRef.current?.focus({ preventScroll: true })
           }}
           aria-label="Clear search"
         >

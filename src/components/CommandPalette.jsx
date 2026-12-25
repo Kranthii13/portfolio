@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { certifications, educations, experiences, skillCategories } from '../data/portfolioData'
+import { lockBodyScroll, playOriginEnter, playOriginExit, unlockBodyScroll } from './originMotion'
 
 export function CommandPalette({
   isOpen,
@@ -15,7 +16,42 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [mounted, setMounted] = useState(isOpen)
   const inputRef = useRef(null)
+  const cardRef = useRef(null)
+  const overlayRef = useRef(null)
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true)
+    } else if (mounted && cardRef.current) {
+      if (overlayRef.current) {
+        overlayRef.current.style.pointerEvents = 'none'
+        overlayRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 280,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards'
+        })
+      }
+      playOriginExit(cardRef.current, '.util-cmd-btn', () => setMounted(false))
+    } else {
+      setMounted(false)
+    }
+  }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLayoutEffect(() => {
+    if (mounted && isOpen && cardRef.current) {
+      if (overlayRef.current) {
+        overlayRef.current.style.pointerEvents = ''
+        overlayRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 280,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both'
+        })
+      }
+      playOriginEnter(cardRef.current, '.util-cmd-btn', { hideSource: false })
+    }
+  }, [mounted, isOpen])
 
   const commands = useMemo(() => {
     const base = [
@@ -96,22 +132,13 @@ export function CommandPalette({
   }, [commands, query])
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('')
-      setActiveIndex(0)
-      requestAnimationFrame(() => inputRef.current?.focus())
-      document.body.style.overflow = 'hidden'
-      document.documentElement.style.overflow = 'hidden'
-      document.body.dataset.modalOpen = 'true'
-    } else {
-      document.body.style.overflow = ''
-      document.documentElement.style.overflow = ''
-      delete document.body.dataset.modalOpen
-    }
+    if (!isOpen) return
+    setQuery('')
+    setActiveIndex(0)
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
+    lockBodyScroll()
     return () => {
-      document.body.style.overflow = ''
-      document.documentElement.style.overflow = ''
-      delete document.body.dataset.modalOpen
+      unlockBodyScroll()
     }
   }, [isOpen])
 
@@ -140,7 +167,7 @@ export function CommandPalette({
     setActiveIndex(0)
   }, [query])
 
-  if (!isOpen) return null
+  if (!mounted) return null
 
   const grouped = filtered.reduce((acc, item, idx) => {
     if (!acc[item.group]) acc[item.group] = []
@@ -149,8 +176,8 @@ export function CommandPalette({
   }, {})
 
   return createPortal(
-    <div className="cmd-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Global search">
-      <div className="cmd-modal" onClick={(e) => e.stopPropagation()}>
+    <div ref={overlayRef} className="cmd-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Global search">
+      <div ref={cardRef} className="cmd-modal kb-waapi-origin" onClick={(e) => e.stopPropagation()}>
         <div className="cmd-search-row">
           <i className="fa-solid fa-magnifying-glass cmd-icon"></i>
           <input
@@ -167,7 +194,7 @@ export function CommandPalette({
               className="cmd-esc"
               onClick={() => {
                 setQuery('')
-                inputRef.current?.focus()
+                inputRef.current?.focus({ preventScroll: true })
               }}
             >
               Clear

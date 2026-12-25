@@ -290,6 +290,7 @@ function App() {
                         navigate={navigate}
                         onEnterDomain={() => setIsDomainMode(true)}
                         onOpenPalette={() => setIsPaletteOpen(true)}
+                        onCopy={showToast}
                       />
                     )}
                     {route === '/work' && (

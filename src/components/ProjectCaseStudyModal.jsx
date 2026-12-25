@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GlidingTabs, MagneticButton } from './MotionPrimitives'
 import { ConnectedProgress, rubberBand } from './InteractionKit'
 import { ProjectVisual } from './ProjectVisual'
+import {
+  hideOriginSource,
+  lockBodyScroll,
+  playOriginEnter,
+  playOriginExit,
+  restoreOriginSource,
+  unlockBodyScroll
+} from './originMotion'
 
 const MODAL_TABS = [
   { value: 'overview', label: 'Overview' },
@@ -11,7 +19,7 @@ const MODAL_TABS = [
 ]
 
 export function ProjectCaseStudyModal({
-  project,
+  project: projectProp,
   projects = [],
   isStacked = false,
   copied = false,
@@ -21,8 +29,72 @@ export function ProjectCaseStudyModal({
   onCopyUrl
 }) {
   const [tab, setTab] = useState('overview')
+  const [mounted, setMounted] = useState(Boolean(projectProp))
+  const lastProjRef = useRef(projectProp)
+  if (projectProp) lastProjRef.current = projectProp
+  const project = projectProp || lastProjRef.current
+
   const bodyRef = useRef(null)
   const contentRef = useRef(null)
+  const modalRef = useRef(null)
+  const backdropRef = useRef(null)
+
+  useEffect(() => {
+    if (projectProp) {
+      setMounted(true)
+    } else if (mounted && modalRef.current) {
+      if (backdropRef.current) {
+        backdropRef.current.style.pointerEvents = 'none'
+        backdropRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 300,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards'
+        })
+      }
+      const sel = lastProjRef.current ? `[data-project-card-id="${lastProjRef.current.id}"]` : '.project-glass-card'
+      playOriginExit(modalRef.current, sel, () => setMounted(false))
+    } else {
+      setMounted(false)
+    }
+  }, [projectProp]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLayoutEffect(() => {
+    if (mounted && projectProp && modalRef.current) {
+      if (backdropRef.current) {
+        backdropRef.current.style.pointerEvents = ''
+        backdropRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 300,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both'
+        })
+      }
+      const sel = `[data-project-card-id="${projectProp.id}"]`
+      playOriginEnter(modalRef.current, sel)
+    }
+  }, [mounted, Boolean(projectProp)]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When cycling prev/next inside the modal, keep the newly active card's slot quiet so close lands inside it
+  const prevOpenIdRef = useRef(projectProp?.id)
+  useEffect(() => {
+    if (!projectProp || !mounted) {
+      prevOpenIdRef.current = null
+      return
+    }
+    const prevId = prevOpenIdRef.current
+    if (prevId && prevId !== projectProp.id) {
+      const oldCard = document.querySelector(`[data-project-card-id="${prevId}"]`)
+      const newCard = document.querySelector(`[data-project-card-id="${projectProp.id}"]`)
+      if (oldCard) restoreOriginSource(oldCard)
+      if (newCard) {
+        hideOriginSource(newCard)
+        if (modalRef.current) {
+          modalRef.current.__kbHiddenSrc = newCard
+          modalRef.current.dataset.flipSelector = `[data-project-card-id="${projectProp.id}"]`
+        }
+      }
+    }
+    prevOpenIdRef.current = projectProp.id
+  }, [projectProp?.id, mounted])
 
   const currentIdx = project ? projects.findIndex((p) => p.id === project.id) : -1
   const canCycle = projects.length > 1 && currentIdx !== -1
@@ -35,13 +107,10 @@ export function ProjectCaseStudyModal({
     if (contentRef.current) contentRef.current.style.transform = ''
   }, [project?.id])
 
+  // CRITICAL: key scroll-lock strictly to projectProp (NOT cached exit project) so scrolling ALWAYS unlocks!
   useEffect(() => {
-    if (!project) return
-    const prevBodyOverflow = document.body.style.overflow
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-    document.body.dataset.modalOpen = 'true'
+    if (!projectProp) return
+    lockBodyScroll()
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.()
       else if (e.key === 'ArrowLeft' && prevProject) onSelectProject?.(prevProject)
@@ -49,12 +118,10 @@ export function ProjectCaseStudyModal({
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prevBodyOverflow
-      document.documentElement.style.overflow = prevHtmlOverflow
-      delete document.body.dataset.modalOpen
+      unlockBodyScroll()
       window.removeEventListener('keydown', onKey)
     }
-  }, [nextProject, onClose, onSelectProject, prevProject, project])
+  }, [nextProject, onClose, onSelectProject, prevProject, projectProp])
 
   // Native iOS-style rubber-band overscroll isolated strictly to the modal body (no layout shift, no bounce)
   useEffect(() => {
@@ -161,7 +228,7 @@ export function ProjectCaseStudyModal({
     }
   }, [project, tab])
 
-  if (!project) return null
+  if (!mounted || !project) return null
 
   const flowSteps = (project.flow?.length ? project.flow : project.architecture?.split('•').map((s) => s.trim()) || [])
     .filter(Boolean)
@@ -169,6 +236,7 @@ export function ProjectCaseStudyModal({
 
   return createPortal(
     <div
+      ref={backdropRef}
       className="pcs-backdrop"
       onClick={onClose}
       role="dialog"
@@ -176,7 +244,8 @@ export function ProjectCaseStudyModal({
       aria-labelledby="pcs-modal-title"
     >
       <div
-        className="pcs-modal"
+        ref={modalRef}
+        className="pcs-modal kb-waapi-origin"
         onClick={(e) => e.stopPropagation()}
         style={{ '--pcs-accent': project.accent }}
       >

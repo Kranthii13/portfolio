@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SpotlightCard } from './SpotlightCard'
 import { ProjectVisual } from './ProjectVisual'
+import { lockBodyScroll, unlockBodyScroll } from './originMotion'
 
 const FILTERS = [
   { id: 'all', label: 'All Systems', icon: 'fa-solid fa-grip' },
@@ -43,13 +44,13 @@ export function ProjectsSection({ projects }) {
   // Escape closes project modal
   useEffect(() => {
     if (!selectedProject) return
-    document.body.style.overflow = 'hidden'
+    lockBodyScroll()
     const onKey = (e) => {
       if (e.key === 'Escape') setSelectedProject(null)
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = ''
+      unlockBodyScroll()
       window.removeEventListener('keydown', onKey)
     }
   }, [selectedProject])

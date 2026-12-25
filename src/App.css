@@ -128,7 +128,7 @@ body {
   background: var(--bg-canvas);
   color: var(--text-primary);
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 pre, code, kbd {
@@ -2934,6 +2934,39 @@ html.dark,
 .dark-theme {
   --border-subtle: rgba(255, 255, 255, 0.11) !important;
   --border-strong: rgba(255, 255, 255, 0.2) !important;
+}
+
+.tp-popover,
+.mobile-origin-sheet {
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.kb-waapi-origin {
+  animation: none !important;
+  transition: none !important;
+  will-change: transform, opacity;
+}
+.kb-gpu-plate {
+  position: fixed;
+  z-index: 3250;
+  pointer-events: none;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lift, 0 24px 64px rgba(0, 0, 0, 0.38));
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.kb-gpu-ghost,
+.kb-gpu-ghost * {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.kb-gpu-ghost {
+  will-change: transform, opacity;
+  contain: layout style paint;
 }
 
 .tp-check {
