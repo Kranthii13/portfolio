@@ -2943,27 +2943,49 @@ html.dark,
     opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 /* Native View Transitions API — scoped to card↔modal morph only (fast GPU blend) */
-html.kb-card-vt::view-transition-old(root),
+@keyframes kbVtFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes kbVtFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+html.kb-card-vt::view-transition-group(root) {
+  z-index: 1;
+}
+html.kb-card-vt::view-transition-old(root) {
+  z-index: 1;
+  animation: kbVtFadeOut 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
+}
 html.kb-card-vt::view-transition-new(root) {
-  animation-duration: 0.2s;
-  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 2;
+  animation: kbVtFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   mix-blend-mode: normal;
 }
 html.kb-card-vt::view-transition-group(kb-project-morph) {
-  animation-duration: 0.3s;
-  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 10000;
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   overflow: clip;
   border-radius: 20px;
 }
-html.kb-card-vt::view-transition-old(kb-project-morph),
+html.kb-card-vt::view-transition-old(kb-project-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  mix-blend-mode: normal;
+  animation: kbVtFadeOut 0.26s linear both;
+}
 html.kb-card-vt::view-transition-new(kb-project-morph) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   overflow: clip;
   mix-blend-mode: normal;
-  animation-duration: 0.3s;
-  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: kbVtFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .kb-waapi-origin {
   animation: none !important;
