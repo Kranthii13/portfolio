@@ -193,6 +193,12 @@ export function MagneticButton({
  * VelocityTilt — combines cursor-tracking 1px spotlight border rim +
  * REAL pointer-velocity (vx, vy) inertia tilt + directional glass sheen.
  */
+const isTouchInput = (e) =>
+  e?.pointerType === 'touch' ||
+  (e?.pointerType !== 'mouse' &&
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: none), (pointer: coarse)').matches)
+
 export function VelocityTilt({
   children,
   className = '',
@@ -229,6 +235,7 @@ export function VelocityTilt({
   }
 
   const onMove = (e) => {
+    if (isTouchInput(e)) return
     const el = cardRef.current
     if (!el) return
     const now = performance.now()
@@ -294,6 +301,7 @@ export function DragLift({
   const ref = useRef(null)
   const dragRef = useRef({
     active: false,
+    touchTap: false,
     moved: false,
     startX: 0,
     startY: 0,
@@ -303,13 +311,29 @@ export function DragLift({
   const onPointerDown = (e) => {
     // Do not start drag on buttons/links inside card unless it's the drag handle
     const isInteractive = e.target.closest('a, button:not(.drag-handle-btn)')
-    if (isInteractive || e.button !== 0) return
+    if (isInteractive) return
+
+    if (isTouchInput(e)) {
+      // Never capture or move cards on touch devices so page scrolling stays native
+      dragRef.current = {
+        active: false,
+        touchTap: true,
+        moved: false,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX
+      }
+      return
+    }
+
+    if (e.button !== 0) return
 
     const el = ref.current
     if (!el) return
     el.setPointerCapture?.(e.pointerId)
     dragRef.current = {
       active: true,
+      touchTap: false,
       moved: false,
       startX: e.clientX,
       startY: e.clientY,
@@ -322,6 +346,16 @@ export function DragLift({
   const onPointerMove = (e) => {
     const el = ref.current
     if (!el) return
+
+    if (isTouchInput(e)) {
+      if (dragRef.current.touchTap) {
+        const dx = e.clientX - dragRef.current.startX
+        const dy = e.clientY - dragRef.current.startY
+        if (Math.hypot(dx, dy) > 10) dragRef.current.moved = true
+      }
+      return
+    }
+
     const rect = el.getBoundingClientRect()
     el.style.setProperty('--mx', `${e.clientX - rect.left}px`)
     el.style.setProperty('--my', `${e.clientY - rect.top}px`)
@@ -340,13 +374,25 @@ export function DragLift({
 
   const finishDrag = (e) => {
     const el = ref.current
-    if (!el || !dragRef.current.active) return
+    if (!el) return
+    const isCancel = e.type === 'pointercancel'
+
+    if (dragRef.current.touchTap) {
+      const wasMoved = dragRef.current.moved
+      dragRef.current.touchTap = false
+      if (!isCancel && !wasMoved && onClick) {
+        onClick(el)
+      }
+      return
+    }
+
+    if (!dragRef.current.active) return
     const wasMoved = dragRef.current.moved
     dragRef.current.active = false
     el.classList.remove('is-lifted')
 
     // Check drop target sibling for reorder
-    if (wasMoved && onReorder && dragId != null) {
+    if (!isCancel && wasMoved && onReorder && dragId != null) {
       el.style.visibility = 'hidden'
       const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drag-id]')
       el.style.visibility = 'visible'
@@ -359,7 +405,7 @@ export function DragLift({
     el.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease'
     el.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
 
-    if (!wasMoved && onClick) {
+    if (!isCancel && !wasMoved && onClick) {
       onClick(el)
     }
   }

@@ -62,6 +62,7 @@ export function ProjectCaseStudyModal({
     let current = 0
     let touchActive = false
     let touchStartY = null
+    let touchOnInteractive = false
     let rafId = null
     let releaseTimer = null
 
@@ -111,13 +112,17 @@ export function ProjectCaseStudyModal({
 
     const onTouchStart = (e) => {
       touchStartY = e.touches[0]?.clientY ?? null
+      touchOnInteractive =
+        e.target instanceof Element &&
+        Boolean(e.target.closest('button, a, input, textarea, select, [role="tab"], [role="button"]'))
       touchActive = false
     }
 
     const onTouchMove = (e) => {
-      if (touchStartY === null) return
+      if (touchStartY === null || touchOnInteractive) return
       const curr = e.touches[0]?.clientY ?? touchStartY
       const delta = curr - touchStartY
+      if (Math.abs(delta) < 8) return
       const atTop = body.scrollTop <= 0.5 && delta > 0
       const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && delta < 0
       if (atTop || atBottom) {
@@ -134,6 +139,7 @@ export function ProjectCaseStudyModal({
 
     const onTouchEnd = () => {
       touchStartY = null
+      touchOnInteractive = false
       touchActive = false
       target = 0
       ensureLoop()
@@ -165,7 +171,9 @@ export function ProjectCaseStudyModal({
   return createPortal(
     <div
       className="pcs-backdrop"
-      onClick={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.()
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pcs-modal-title"
@@ -216,7 +224,10 @@ export function ProjectCaseStudyModal({
             <button
               type="button"
               className="pcs-icon-btn pcs-close"
-              onClick={onClose}
+              onClick={(e) => {
+                e.stopPropagation()
+                onClose?.()
+              }}
               title="Close (Esc)"
               aria-label="Close modal"
             >

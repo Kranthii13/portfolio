@@ -379,7 +379,14 @@ export function SwipeActionCard({
   const suppressedClickRef = useRef(false)
   const THRESHOLD = 84
 
+  const isTouchInput = (e) =>
+    e?.pointerType === 'touch' ||
+    (e?.pointerType !== 'mouse' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(hover: none), (pointer: coarse)').matches)
+
   const onPointerDown = (e) => {
+    if (isTouchInput(e)) return
     if (e.target.closest('a, button, input, .no-swipe')) return
     startRef.current = { x: e.clientX, y: e.clientY, active: true, locked: null }
   }

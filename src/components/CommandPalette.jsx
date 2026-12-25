@@ -170,7 +170,16 @@ export function CommandPalette({
   }, {})
 
   return createPortal(
-    <div ref={overlayRef} className="cmd-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Global search">
+    <div
+      ref={overlayRef}
+      className="cmd-overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.()
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Global search"
+    >
       <div ref={cardRef} className="cmd-modal kb-waapi-origin" onClick={(e) => e.stopPropagation()}>
         <div className="cmd-search-row">
           <i className="fa-solid fa-magnifying-glass cmd-icon"></i>
@@ -194,7 +203,16 @@ export function CommandPalette({
               Clear
             </button>
           )}
-          <button type="button" className="cmd-esc" onClick={onClose}>ESC</button>
+          <button
+            type="button"
+            className="cmd-esc"
+            onClick={(e) => {
+              e.stopPropagation()
+              onClose?.()
+            }}
+          >
+            ESC
+          </button>
         </div>
 
         <div className="cmd-list">

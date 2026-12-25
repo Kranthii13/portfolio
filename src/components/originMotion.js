@@ -5,6 +5,8 @@ let lastOriginEl = null
 let scrollLockCount = 0
 let prevBodyOverflow = ''
 let prevBodyPaddingRight = ''
+let lockedTouchStartY = null
+let lockedTouchOnInteractive = false
 let activeBlobCleanup = null
 let activeTransition = null
 
@@ -27,8 +29,29 @@ function onLockedWheel(e) {
   if (!shouldAllowModalScroll(e.target, e.deltaY)) e.preventDefault()
 }
 
+function onLockedTouchStart(e) {
+  lockedTouchStartY = e.touches?.[0]?.clientY ?? null
+  lockedTouchOnInteractive =
+    e.target instanceof Element &&
+    Boolean(e.target.closest('button, a, input, textarea, select, [role="button"], [role="tab"]'))
+}
+
 function onLockedTouchMove(e) {
+  // Never cancel touchmove on buttons/links/inputs or tiny jitter, otherwise mobile taps fail to fire click
+  if (lockedTouchOnInteractive) return
+  const currY = e.touches?.[0]?.clientY
+  if (lockedTouchStartY !== null && typeof currY === 'number') {
+    const deltaY = lockedTouchStartY - currY
+    if (Math.abs(deltaY) < 6) return
+    if (!shouldAllowModalScroll(e.target, deltaY)) e.preventDefault()
+    return
+  }
   if (!shouldAllowModalScroll(e.target, null)) e.preventDefault()
+}
+
+function onLockedTouchEnd() {
+  lockedTouchStartY = null
+  lockedTouchOnInteractive = false
 }
 
 export function lockBodyScroll() {
@@ -41,7 +64,10 @@ export function lockBodyScroll() {
     document.body.style.overflow = 'hidden'
     document.body.dataset.modalOpen = 'true'
     window.addEventListener('wheel', onLockedWheel, { passive: false })
+    window.addEventListener('touchstart', onLockedTouchStart, { passive: true })
     window.addEventListener('touchmove', onLockedTouchMove, { passive: false })
+    window.addEventListener('touchend', onLockedTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onLockedTouchEnd, { passive: true })
   }
   scrollLockCount += 1
 }
@@ -54,8 +80,13 @@ export function unlockBodyScroll() {
     document.body.style.overflow = prevBodyOverflow
     document.body.style.paddingRight = prevBodyPaddingRight
     delete document.body.dataset.modalOpen
+    lockedTouchStartY = null
+    lockedTouchOnInteractive = false
     window.removeEventListener('wheel', onLockedWheel)
+    window.removeEventListener('touchstart', onLockedTouchStart)
     window.removeEventListener('touchmove', onLockedTouchMove)
+    window.removeEventListener('touchend', onLockedTouchEnd)
+    window.removeEventListener('touchcancel', onLockedTouchEnd)
   }
 }
 
@@ -121,12 +152,26 @@ export function runCardViewTransition({ cardId, opening, update }) {
     return
   }
 
+  let updated = false
+  const runUpdate = () => {
+    if (updated) return
+    updated = true
+    update?.()
+  }
+
+  const clearVtState = () => {
+    document.documentElement.classList.remove('kb-card-vt')
+    document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => {
+      if (n.style.viewTransitionName === 'kb-project-morph') n.style.viewTransitionName = ''
+    })
+  }
+
   const supportsVT =
     typeof document.startViewTransition === 'function' &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   if (!supportsVT) {
-    update?.()
+    runUpdate()
     return
   }
 
@@ -134,10 +179,17 @@ export function runCardViewTransition({ cardId, opening, update }) {
     try { activeTransition.skipTransition() } catch {}
     activeTransition = null
   }
+  clearVtState()
 
   const root = document.documentElement
   const cardEl = getCardTarget(cardId)
   const modalEl = document.querySelector('.pcs-modal')
+
+  // Skip VT if source/target element is missing (prevents stuck snapshots on mobile)
+  if ((opening && !cardEl) || (!opening && (!modalEl || !cardEl))) {
+    runUpdate()
+    return
+  }
 
   root.classList.add('kb-card-vt')
   if (opening && cardEl) {
@@ -146,31 +198,45 @@ export function runCardViewTransition({ cardId, opening, update }) {
     modalEl.style.viewTransitionName = 'kb-project-morph'
   }
 
-  const vt = document.startViewTransition(() => {
-    if (opening && cardEl) cardEl.style.viewTransitionName = ''
-    if (!opening && modalEl) modalEl.style.viewTransitionName = ''
+  let vt = null
+  try {
+    vt = document.startViewTransition(() => {
+      clearVtState()
+      root.classList.add('kb-card-vt')
 
-    flushSync(() => {
-      update?.()
+      flushSync(() => {
+        runUpdate()
+      })
+
+      if (opening) {
+        const nextModal = document.querySelector('.pcs-modal')
+        if (nextModal) nextModal.style.viewTransitionName = 'kb-project-morph'
+      } else {
+        const nextCard = getCardTarget(cardId)
+        if (nextCard) nextCard.style.viewTransitionName = 'kb-project-morph'
+      }
     })
-
-    if (opening) {
-      const nextModal = document.querySelector('.pcs-modal')
-      if (nextModal) nextModal.style.viewTransitionName = 'kb-project-morph'
-    } else {
-      const nextCard = getCardTarget(cardId)
-      if (nextCard) nextCard.style.viewTransitionName = 'kb-project-morph'
-    }
-  })
+  } catch {
+    clearVtState()
+    runUpdate()
+    return
+  }
 
   activeTransition = vt
+  let cleaned = false
   const cleanup = () => {
+    if (cleaned) return
+    cleaned = true
+    clearTimeout(safetyTimer)
     if (activeTransition === vt) activeTransition = null
-    root.classList.remove('kb-card-vt')
-    document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => {
-      if (n.style.viewTransitionName === 'kb-project-morph') n.style.viewTransitionName = ''
-    })
+    clearVtState()
   }
+  const safetyTimer = window.setTimeout(cleanup, 650)
+  vt.ready?.catch(cleanup)
+  vt.updateCallbackDone?.catch(() => {
+    runUpdate()
+    cleanup()
+  })
   vt.finished.then(cleanup, cleanup)
 }
 
